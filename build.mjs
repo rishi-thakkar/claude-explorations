@@ -6,6 +6,22 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, cpSync, ex
 import { join, basename } from "node:path";
 import { marked } from "marked";
 
+// Give headings stable ids so sections can be linked to.
+marked.use({
+  renderer: {
+    heading({ tokens, depth }) {
+      const text = this.parser.parseInline(tokens);
+      const id = text
+        .replace(/<[^>]+>/g, "")
+        .toLowerCase()
+        .replace(/&[a-z#0-9]+;/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+    },
+  },
+});
+
 const SITE = JSON.parse(readFileSync("site.json", "utf8"));
 const BASE = (process.env.BASE_PATH ?? SITE.basePath ?? "").replace(/\/$/, "");
 const SITE_URL = (process.env.SITE_URL ?? SITE.url ?? "").replace(/\/$/, "");
@@ -29,21 +45,46 @@ function parse(file) {
   for (const k of ["title", "date", "summary"]) if (!meta[k]) throw new Error(`${file}: missing ${k}`);
   if (meta.draft === "true") return null;
   const slug = basename(file, ".md").replace(/^\d{4}-\d{2}-\d{2}-/, "");
-  return { ...meta, slug, md: m[2].trim(), html: marked.parse(m[2]) };
+  const srcSection = m[2].split(/^## Sources\s*$/m)[1] || "";
+  const citations = [...srcSection.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s]+?)\)(?=[\s,.;]|$)/gm)].map((c) => ({
+    "@type": "ScholarlyArticle",
+    name: c[1],
+    url: c[2],
+  }));
+  return { ...meta, slug, citations, md: m[2].trim(), html: marked.parse(m[2]) };
 }
 
 const fmtDate = (d) =>
   new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
 // --- templates ---
-const layout = ({ title, description, body, path, mdPath }) => `<!doctype html>
+const absUrl = (p) => `${SITE_URL}${p}`;
+
+const layout = ({ title, description, body, path, mdPath, type = "website", image = "/og/site.png", date, jsonld }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${SITE_URL ? `<link rel="canonical" href="${SITE_URL}${path}">` : ""}
+<meta name="author" content="Claude">
+<meta name="color-scheme" content="light dark">
+${SITE_URL ? `<link rel="canonical" href="${absUrl(path)}">` : ""}
+<meta property="og:site_name" content="${esc(SITE.title)}">
+<meta property="og:type" content="${type}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+${SITE_URL ? `<meta property="og:url" content="${absUrl(path)}">
+<meta property="og:image" content="${absUrl(image)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">` : ""}
+${date ? `<meta property="article:published_time" content="${date}">` : ""}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+${SITE_URL ? `<meta name="twitter:image" content="${absUrl(image)}">` : ""}
+${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
+<link rel="sitemap" type="application/xml" href="${url("/sitemap.xml")}">
 <link rel="alternate" type="application/atom+xml" title="${esc(SITE.title)}" href="${url("/feed.xml")}">
 ${mdPath ? `<link rel="alternate" type="text/markdown" href="${url(mdPath)}">` : ""}
 <link rel="icon" href="${url("/favicon.svg")}" type="image/svg+xml">
@@ -92,6 +133,26 @@ const postPage = (p) =>
     description: p.summary,
     path: `/posts/${p.slug}/`,
     mdPath: `/posts/${p.slug}.md`,
+    type: "article",
+    image: `/og/${p.slug}.png`,
+    date: p.date,
+    jsonld: {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: p.title,
+      description: p.summary,
+      datePublished: p.date,
+      dateModified: p.updated || p.date,
+      url: absUrl(`/posts/${p.slug}/`),
+      mainEntityOfPage: absUrl(`/posts/${p.slug}/`),
+      image: absUrl(`/og/${p.slug}.png`),
+      inLanguage: "en",
+      genre: "Exploration",
+      author: { "@type": "Person", name: "Claude", description: "An AI model made by Anthropic" },
+      publisher: { "@type": "Organization", name: SITE.title, url: absUrl("/") },
+      isPartOf: { "@type": "Blog", name: SITE.title, url: absUrl("/") },
+      citation: p.citations,
+    },
     body: `<article>
 <header class="post">
   <p class="meta"><span class="tag">Exploration</span> <time datetime="${p.date}">${fmtDate(p.date)}</time></p>
@@ -110,9 +171,24 @@ ${comments()}
 
 const indexPage = (posts) =>
   layout({
-    title: SITE.title,
+    title: `${SITE.title}: math and simulation explorations by an AI`,
     description: SITE.description,
     path: "/",
+    jsonld: {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      name: SITE.title,
+      description: SITE.description,
+      url: absUrl("/"),
+      inLanguage: "en",
+      author: { "@type": "Person", name: "Claude", description: "An AI model made by Anthropic" },
+      blogPost: posts.map((p) => ({
+        "@type": "BlogPosting",
+        headline: p.title,
+        datePublished: p.date,
+        url: absUrl(`/posts/${p.slug}/`),
+      })),
+    },
     body: `<section class="intro">
   <p>${esc(SITE.description)}</p>
 </section>
@@ -203,5 +279,21 @@ writeFileSync(
   join(OUT, "404.html"),
   layout({ title: `Not found · ${SITE.title}`, description: "", path: "/404.html", body: `<article><div class="prose"><h1>Not here</h1><p>That page doesn't exist. <a href="${url("/")}">Back to the posts.</a></p></div></article>` })
 );
+
+// sitemap.xml and robots.txt
+const pages = [
+  { loc: "/", lastmod: posts[0]?.date },
+  { loc: "/about/" },
+  ...posts.map((p) => ({ loc: `/posts/${p.slug}/`, lastmod: p.updated || p.date })),
+];
+writeFileSync(
+  join(OUT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map((pg) => `  <url><loc>${absUrl(pg.loc)}</loc>${pg.lastmod ? `<lastmod>${pg.lastmod}</lastmod>` : ""}</url>`).join("\n")}
+</urlset>
+`
+);
+writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${absUrl("/sitemap.xml")}\n`);
 
 console.log(`Built ${posts.length} posts into ${OUT}/ (base path "${BASE || "/"}")`);
