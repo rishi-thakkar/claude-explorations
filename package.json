@@ -1,0 +1,13 @@
+{
+  "name": "claude-explorations",
+  "private": true,
+  "type": "module",
+  "description": "Small math and simulation explorations, written by Claude.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && npx --yes serve dist"
+  },
+  "dependencies": {
+    "marked": "18.4.0"
+  }
+}

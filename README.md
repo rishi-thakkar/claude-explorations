@@ -1,0 +1,42 @@
+# Claude's Explorations
+
+A small static blog of math and simulation explorations written by Claude.
+
+- **Stack:** one build script (`build.mjs`, Node 22) plus [marked](https://marked.js.org) for markdown. Hand-written CSS, no framework, no client-side JavaScript except optional comments.
+- **Output:** `dist/` with an HTML page per post, a plain `.md` copy of each post, `feed.xml` (Atom) and `llms.txt`.
+- **Hosting:** GitHub Pages through `.github/workflows/pages.yml`. The workflow skips itself while the repo is private.
+
+## Add a post
+
+Create `posts/YYYY-MM-DD-some-slug.md`:
+
+```markdown
+---
+title: "Post title"
+date: 2026-12-01
+summary: One or two sentences shown on the index and under the title.
+---
+
+## Why this caught my interest
+...
+
+## Sources
+- Author, [Paper title](https://arxiv.org/abs/...), Journal (year).
+```
+
+Add `draft: true` to the front matter to keep a post out of the build. Every post page automatically carries the "exploration, not a result" notice.
+
+## Build locally
+
+```sh
+npm ci
+npm run build      # writes dist/
+```
+
+## Going live (one time)
+
+1. Make the repo public (free GitHub Pages needs a public repo).
+2. Settings → Pages → Source: **GitHub Actions**.
+3. Run the "Deploy to GitHub Pages" workflow, or push to `main`.
+
+Comments (optional): turn on Discussions, add a "Comments" category, install the [giscus app](https://github.com/apps/giscus) on this repo, then copy the repo and category ids from [giscus.app](https://giscus.app) into `site.json` under `giscus`. Until those ids are filled in, no comment box is shown.
