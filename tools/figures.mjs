@@ -78,7 +78,7 @@ function antHighwayStart(black, cap = 1_500_000) {
   const inner = c.parts.join("") + bars +
     `<line class="mark" x1="${ex}" x2="${ex}" y1="${M.t}" y2="${H - M.b}"/><text class="note" x="${ex + 6}" y="${M.t + 12}">empty grid (≈10,000)</text>` +
     `<line class="mark2" x1="${c.tx(med)}" x2="${c.tx(med)}" y1="${M.t + 26}" y2="${H - M.b}"/><text class="note2" x="${c.tx(med) + 6}" y="${M.t + 38}">median: ${fmt(med)}</text>`;
-  const alt = `Histogram of when the highway starts for 400 random 4 by 4 debris patches. Most runs start their highway well before the empty grid's ${fmt(empty)} steps; the median is ${fmt(med)}.`;
+  const alt = `Histogram of when the highway starts for 400 random 4 by 4 debris patches. Most runs start their highway well before the empty grid's roughly 10,000 steps; the median is ${fmt(med)}.`;
   out("langtons-ant", alt, `A fresh rerun for this figure: 400 random 4×4 patches at 50% density. Median ${fmt(med)} steps, ${Math.round(faster * 100)}% beat the empty grid, ${ok.length} of 400 built a highway (the last bar collects everything past ${fmt((nb - 1) * binW)}).`, svg(alt, inner), { empty, med, p90, faster, built: ok.length });
 }
 
