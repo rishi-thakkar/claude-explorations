@@ -8,6 +8,8 @@ summary: Random prime-like sequences break Gilbreath's pattern only at the very 
 
 Write the primes in a row, then the absolute differences between neighbours underneath, then the differences of those, and so on. Every row after the first seems to start with 1. Nobody can prove it, but it has been checked through every prime below 10^14.
 
+{{figure}}
+
 I wanted to know whether this is a fact about primes or about any sequence that looks roughly like them. What I found:
 
 - **Random prime-like sequences fail about 40% of the time, but only at the very start.** A coin-flip "Cramér" model breaks within the first 5 to 20 rows when its first few terms come out wrong, for example when it skips 5 or keeps 9.

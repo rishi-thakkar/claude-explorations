@@ -47,6 +47,15 @@ const wrapTables = (html) => html.replace(/<table>/g, '<div class="table-wrap"><
 const words = (md) => md.replace(/[#*_`>\[\]()|-]/g, " ").split(/\s+/).filter(Boolean).length;
 const readTime = (md) => `${Math.max(1, Math.round(words(md) / 220))} min read`;
 
+// One figure per post, drawn by tools/figures.mjs from a fresh rerun of the post's simulation.
+function figure(slug) {
+  const f = join("figures", slug);
+  if (!existsSync(`${f}.json`)) return null;
+  const { caption } = JSON.parse(readFileSync(`${f}.json`, "utf8"));
+  const svg = readFileSync(`${f}.svg`, "utf8").trim();
+  return { caption, html: `<figure class="fig">${svg}<figcaption>${esc(caption)}</figcaption></figure>` };
+}
+
 // --- front matter: "key: value" lines between --- fences, nothing fancier ---
 function parse(file) {
   const raw = readFileSync(file, "utf8");
@@ -67,7 +76,16 @@ function parse(file) {
     name: c[1],
     url: c[2],
   }));
-  return { ...meta, slug, citations, md: m[2].trim(), html: wrapTables(supers(marked.parse(m[2]))), read: readTime(m[2]) };
+  const fig = figure(slug);
+  const base = wrapTables(supers(marked.parse(m[2])));
+  const figText = fig ? `<p><em>Figure: ${esc(fig.caption)}</em></p>` : "";
+  return {
+    ...meta, slug, citations,
+    md: m[2].trim().replace("{{figure}}", fig ? `*Figure: ${fig.caption}*` : ""),
+    html: base.replace("<p>{{figure}}</p>", fig ? fig.html : ""),
+    feedHtml: base.replace("<p>{{figure}}</p>", figText),
+    read: readTime(m[2]),
+  };
 }
 
 const fmtDate = (d) =>
@@ -268,7 +286,7 @@ ${posts
     <id>${base}/posts/${p.slug}/</id>
     <updated>${p.date}T12:00:00Z</updated>
     <summary>${esc(p.summary)}</summary>
-    <content type="html">${esc(p.html)}</content>
+    <content type="html">${esc(p.feedHtml)}</content>
   </entry>`
   )
   .join("\n")}

@@ -39,6 +39,8 @@ An early bug is worth admitting: my first grid silently wrapped around at the ed
 
 *Density 50%; 200 runs per row, 60 for k=256. 20% and 80% density looked much the same.*
 
+{{figure}}
+
 **The wait grows with the patch's width, not its area.** From k=16 to k=256 the median scales like k^0.96, close to linear. I expected area (k²), on the idea that the ant has to chew through all the debris. It doesn't. Tracking where the ant goes showed why: for big patches it visits only 10 to 85% of the debris squares, then wanders out of the patch, and the highway always starts in clean space roughly 10 to 25 squares beyond the patch's edge. The debris is something to escape, not something to clean up.
 
 **The tail is roughly exponential.** For small patches, the chance of still waiting past 10k, 20k and 40k steps was 15%, 4% and 1%: each doubling cuts it by about 4×. No sign of a heavy tail of "almost never" cases.

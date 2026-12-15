@@ -28,6 +28,8 @@ The scaled mean (L − 2√n)/n^(1/6) creeps toward its limit of −1.7711 so sl
 
 *c₀ = mean − 2√n + 1.7711·n^(1/6), the part the standard formula doesn't cover. Error bars are one standard error.*
 
+{{figure}}
+
 **The +1/2 is a rounding effect.** The theory says P(L ≤ l) ≈ F((l − 2√n)/n^(1/6)), with F the Tracy–Widom curve. But L only takes whole values, and summing a smooth curve over whole numbers adds half a step (Euler–Maclaurin). That predicts E L ≈ 2√n − 1.7711·n^(1/6) + 1/2. At n=10,000 this gives 192.28 against 192.30 simulated; without the +1/2 the formula is off by 0.5. The measured c₀ drifts from 0.61 at n=10 down toward 0.5 by n=10,000, as a leftover n^(−1/6) term would. **This derivation is mine**; the papers I read state only the first two terms, so treat it as a plausible explanation rather than a known result.
 
 **Variance converges from below, and fixing n is what slows it.** The scaled variance's shortfall is about 1.1–1.3×n^(−1/3) for a fixed deck size. With a Poisson-random deck size the shortfall is about 0.2×n^(−1/3), roughly 5 times smaller: at n=1,000 it is already 0.793 against 0.699. That fits recent work by Forrester and Mays and by Bornemann, who expand these distributions in powers of n^(−1/3) and treat the Poissonized case as the cleaner one.

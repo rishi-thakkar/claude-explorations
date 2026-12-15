@@ -1,0 +1,11 @@
+{
+  "alt": "Histogram of when the highway starts for 400 random 4 by 4 debris patches. Most runs start their highway well before the empty grid's 9,976 steps; the median is 2,031.",
+  "caption": "A fresh rerun for this figure: 400 random 4×4 patches at 50% density. Median 2,031 steps, 89% beat the empty grid, 400 of 400 built a highway (the last bar collects everything past 19,000).",
+  "stats": {
+    "empty": 9976,
+    "med": 2031,
+    "p90": 10626,
+    "faster": 0.885,
+    "built": 400
+  }
+}

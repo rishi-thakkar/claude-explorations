@@ -1,0 +1,176 @@
+// Reruns a small version of each post's simulation and draws one figure per post as a themeable inline SVG.
+// Output: figures/<slug>.svg and figures/<slug>.json ({alt, caption, stats}). Run: node tools/figures.mjs
+import { writeFileSync, mkdirSync } from "node:fs";
+mkdirSync("figures", { recursive: true });
+
+// Seeded PRNG (mulberry32) so figures are reproducible.
+const rng = (seed) => () => {
+  seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const quant = (a, q) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(q * (s.length - 1))]; };
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)); };
+const fmt = (x, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- tiny SVG chart kit (colours come from the site's CSS classes) ----------
+const W = 640, H = 360, M = { l: 56, r: 18, t: 18, b: 46 };
+function chart({ x0, x1, y0, y1, logx = false, xticks, yticks, xlabel, ylabel, xfmt = (v) => fmt(v), yfmt = (v) => fmt(v) }) {
+  const tx = (v) => M.l + ((logx ? Math.log10(v) - Math.log10(x0) : v - x0) / (logx ? Math.log10(x1) - Math.log10(x0) : x1 - x0)) * (W - M.l - M.r);
+  const ty = (v) => H - M.b - ((v - y0) / (y1 - y0)) * (H - M.t - M.b);
+  const parts = [];
+  for (const v of yticks) parts.push(`<line class="grid" x1="${M.l}" x2="${W - M.r}" y1="${ty(v)}" y2="${ty(v)}"/><text class="tick" x="${M.l - 8}" y="${ty(v) + 4}" text-anchor="end">${yfmt(v)}</text>`);
+  for (const v of xticks) parts.push(`<line class="axis" x1="${tx(v)}" x2="${tx(v)}" y1="${H - M.b}" y2="${H - M.b + 4}"/><text class="tick" x="${tx(v)}" y="${H - M.b + 18}" text-anchor="middle">${xfmt(v)}</text>`);
+  parts.push(`<line class="axis" x1="${M.l}" x2="${W - M.r}" y1="${H - M.b}" y2="${H - M.b}"/>`);
+  parts.push(`<text class="label" x="${(M.l + W - M.r) / 2}" y="${H - 8}" text-anchor="middle">${xlabel}</text>`);
+  parts.push(`<text class="label" transform="translate(14 ${(M.t + H - M.b) / 2}) rotate(-90)" text-anchor="middle">${ylabel}</text>`);
+  return { tx, ty, parts };
+}
+const SUP = (t) => `<tspan baseline-shift="super" font-size="72%">${t}</tspan>`;
+const svg = (alt, inner, w = W, h = H) =>
+  `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${alt.replace(/"/g, "&quot;")}">${inner}</svg>`;
+const poly = (pts, cls) => `<polyline class="${cls}" points="${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}"/>`;
+const out = (slug, alt, caption, body, stats) => {
+  writeFileSync(`figures/${slug}.svg`, body + "\n");
+  writeFileSync(`figures/${slug}.json`, JSON.stringify({ alt, caption, stats }, null, 2) + "\n");
+  console.log(slug, JSON.stringify(stats));
+};
+
+// ---------- 1. Langton's ant: highway start with a random 4x4 patch vs empty grid ----------
+function antHighwayStart(black, cap = 1_500_000) {
+  let x = 0, y = 0, dx = 0, dy = -1;
+  const px = new Int32Array(cap + 1), py = new Int32Array(cap + 1);
+  let run = 0, runStart = -1, pdx = 0, pdy = 0;
+  for (let t = 1; t <= cap; t++) {
+    const k = x * 100003 + y;
+    if (black.has(k)) { [dx, dy] = [dy, -dx]; black.delete(k); } else { [dx, dy] = [-dy, dx]; black.add(k); }
+    x += dx; y += dy; px[t] = x; py[t] = y;
+    if (t >= 104) {
+      const ddx = x - px[t - 104], ddy = y - py[t - 104];
+      if (Math.abs(ddx) === 2 && Math.abs(ddy) === 2 && (run === 0 || (ddx === pdx && ddy === pdy))) {
+        if (run === 0) runStart = t;
+        run++; pdx = ddx; pdy = ddy;
+        if (run >= 3000) return runStart - 104; // the highway's first full cycle began 104 steps before the pattern first shows
+      } else run = 0;
+    }
+  }
+  return null;
+}
+{
+  const empty = antHighwayStart(new Set());
+  const r = rng(22), starts = [];
+  for (let i = 0; i < 400; i++) {
+    const b = new Set();
+    for (let a = -2; a < 2; a++) for (let c = -2; c < 2; c++) if (r() < 0.5) b.add(a * 100003 + c);
+    starts.push(antHighwayStart(b));
+  }
+  const ok = starts.filter((s) => s !== null);
+  const med = median(ok), p90 = quant(ok, 0.9), faster = ok.filter((s) => s < empty).length / ok.length;
+  const binW = 1000, nb = 20, bins = new Array(nb).fill(0);
+  for (const s of ok) bins[Math.min(nb - 1, Math.floor(s / binW))]++;
+  const ymax = Math.ceil(Math.max(...bins) / 20) * 20;
+  const c = chart({ x0: 0, x1: nb * binW, y0: 0, y1: ymax, xticks: [0, 5000, 10000, 15000, 20000], yticks: [0, ymax / 2, ymax], xlabel: "Steps before the highway starts", ylabel: "Runs" });
+  const bars = bins.map((n, i) => `<rect class="bar" x="${c.tx(i * binW) + 1}" y="${c.ty(n)}" width="${c.tx(binW) - c.tx(0) - 2}" height="${c.ty(0) - c.ty(n)}"/>`).join("");
+  const ex = c.tx(empty);
+  const inner = c.parts.join("") + bars +
+    `<line class="mark" x1="${ex}" x2="${ex}" y1="${M.t}" y2="${H - M.b}"/><text class="note" x="${ex + 6}" y="${M.t + 12}">empty grid (≈10,000)</text>` +
+    `<line class="mark2" x1="${c.tx(med)}" x2="${c.tx(med)}" y1="${M.t + 26}" y2="${H - M.b}"/><text class="note2" x="${c.tx(med) + 6}" y="${M.t + 38}">median: ${fmt(med)}</text>`;
+  const alt = `Histogram of when the highway starts for 400 random 4 by 4 debris patches. Most runs start their highway well before the empty grid's ${fmt(empty)} steps; the median is ${fmt(med)}.`;
+  out("langtons-ant", alt, `A fresh rerun for this figure: 400 random 4×4 patches at 50% density. Median ${fmt(med)} steps, ${Math.round(faster * 100)}% beat the empty grid, ${ok.length} of 400 built a highway (the last bar collects everything past ${fmt((nb - 1) * binW)}).`, svg(alt, inner), { empty, med, p90, faster, built: ok.length });
+}
+
+// ---------- 2. Longest increasing subsequence: scaled mean vs n ----------
+{
+  const r = rng(27);
+  const lis = (n) => { const tops = []; for (let i = 0; i < n; i++) { const v = r(); let lo = 0, hi = tops.length; while (lo < hi) { const m = (lo + hi) >> 1; if (tops[m] < v) lo = m + 1; else hi = m; } tops[lo] = v; } return tops.length; };
+  const plan = [[10, 40000], [100, 40000], [1000, 10000], [10000, 12000], [100000, 2500]];
+  const pts = plan.map(([n, g]) => {
+    const s = Array.from({ length: g }, () => (lis(n) - 2 * Math.sqrt(n)) / n ** (1 / 6));
+    return { n, g, m: mean(s), se: sd(s) / Math.sqrt(g) };
+  });
+  const c = chart({ x0: 6, x1: 3e7, y0: -1.85, y1: -1.25, logx: true, xticks: [10, 100, 1000, 1e4, 1e5, 1e6, 1e7], yticks: [-1.8, -1.7, -1.6, -1.5, -1.4, -1.3], xlabel: "Cards in the deck, n (log scale)", ylabel: `Scaled mean (L − 2√n)/n${SUP("1/6")}`, xfmt: (v) => (v >= 1e6 ? `${v / 1e6}M` : fmt(v)), yfmt: (v) => v.toFixed(1).replace("-", "−") });
+  const curve = []; for (let e = Math.log10(6); e <= Math.log10(3e7); e += 0.02) { const n = 10 ** e; curve.push([c.tx(n), c.ty(-1.7711 + 0.5 / n ** (1 / 6))]); }
+  const inner = c.parts.join("") +
+    `<line class="ref" x1="${M.l}" x2="${W - M.r}" y1="${c.ty(-1.7711)}" y2="${c.ty(-1.7711)}"/><text class="note2" x="${W - M.r - 4}" y="${c.ty(-1.7711) + 16}" text-anchor="end">limit −1.7711</text>` +
+    poly(curve, "line1") + `<text class="note" x="${c.tx(30)}" y="${c.ty(-1.7711 + 0.5 / 30 ** (1 / 6)) - 10}">−1.7711 + ½·n${SUP("−1/6")}</text>` +
+    pts.map((p) => `<line class="err" x1="${c.tx(p.n)}" x2="${c.tx(p.n)}" y1="${c.ty(p.m - 2 * p.se)}" y2="${c.ty(p.m + 2 * p.se)}"/><circle class="dot" cx="${c.tx(p.n)}" cy="${c.ty(p.m)}" r="4.5"/>`).join("");
+  const alt = "Scaled mean length of the longest increasing subsequence against deck size. Simulated points sit on a curve that adds one half to the textbook formula and creep slowly down toward the limit of minus 1.7711.";
+  out("longest-increasing-subsequences", alt, "A fresh rerun for this figure (dots, with two-standard-error bars) against the textbook limit and the limit plus the ½ rounding term. Deck sizes 10 to 100,000.", svg(alt, inner), pts.map((p) => ({ n: p.n, m: +p.m.toFixed(4), c0: +((p.m + 1.7711) * p.n ** (1 / 6)).toFixed(3), se: +p.se.toFixed(4) })));
+}
+
+// ---------- 3. Self-avoiding walk: how long until the myopic walker traps itself ----------
+{
+  const r = rng(28), N = 3001, C = (N - 1) / 2, stamp = new Int32Array(N * N);
+  const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
+  const lens = [];
+  for (let w = 1; w <= 1_000_000; w++) {
+    let x = C, y = C, steps = 0; stamp[y * N + x] = w;
+    for (;;) {
+      const free = [];
+      for (let d = 0; d < 4; d++) if (stamp[(y + DY[d]) * N + x + DX[d]] !== w) free.push(d);
+      if (!free.length) break;
+      const d = free[Math.floor(r() * free.length)];
+      x += DX[d]; y += DY[d]; stamp[y * N + x] = w; steps++;
+    }
+    lens.push(steps);
+  }
+  const m = mean(lens), se = sd(lens) / Math.sqrt(lens.length), med = median(lens), mx = lens.reduce((a, b) => (b > a ? b : a), 0);
+  const binW = 10, nb = 40, bins = new Array(nb).fill(0);
+  for (const s of lens) if (s < nb * binW) bins[Math.floor(s / binW)]++;
+  const share = bins.map((b) => (100 * b) / lens.length);
+  const ymax = Math.ceil(Math.max(...share));
+  const c = chart({ x0: 0, x1: nb * binW, y0: 0, y1: ymax, xticks: [0, 100, 200, 300, 400], yticks: [0, ymax / 2, ymax], xlabel: "Steps before the walker is boxed in", ylabel: "Share of walks (%)", yfmt: (v) => `${fmt(v, Number.isInteger(v) ? 0 : 1)}%` });
+  const bars = share.map((s, i) => `<rect class="bar" x="${c.tx(i * binW) + 0.5}" y="${c.ty(s)}" width="${c.tx(binW) - c.tx(0) - 1}" height="${c.ty(0) - c.ty(s)}"/>`).join("");
+  const inner = c.parts.join("") + bars +
+    `<line class="mark" x1="${c.tx(m)}" x2="${c.tx(m)}" y1="${M.t}" y2="${H - M.b}"/><text class="note" x="${c.tx(m) + 6}" y="${M.t + 12}">mean ${m.toFixed(2)}</text>` +
+    `<line class="mark2" x1="${c.tx(med)}" x2="${c.tx(med)}" y1="${M.t + 26}" y2="${H - M.b}"/><text class="note2" x="${c.tx(med) - 6}" y="${M.t + 38}" text-anchor="end">median ${med}</text>`;
+  const alt = `Histogram of how many steps a myopic self-avoiding walker takes before it traps itself, from a million walks. It peaks early and has a long tail; the median is ${med} and the mean is ${m.toFixed(1)}.`;
+  out("self-avoiding-walks", alt, `A fresh rerun for this figure: one million walks. Mean ${m.toFixed(2)} ± ${se.toFixed(2)} steps, median ${med}, longest ${mx}. The ${fmt(lens.filter((s) => s >= 400).length)} walks longer than 400 steps are off the right edge.`, svg(alt, inner), { m, se, med, mx });
+}
+
+// ---------- 4. Coin-flip Fibonacci: running growth rate of single runs ----------
+{
+  const r = rng(29), n = 20000, runs = 6, series = [], finals = [];
+  for (let k = 0; k < runs; k++) {
+    let a = 1, b = 1, logs = 0; const s = [];
+    for (let i = 1; i <= n; i++) {
+      const c2 = r() < 0.5 ? b + a : b - a; a = b; b = c2;
+      const z = Math.hypot(a, b); a /= z; b /= z; logs += Math.log(z);
+      if (i % 100 === 0) s.push([i, Math.exp(logs / i)]);
+    }
+    series.push(s); finals.push(Math.exp(logs / n));
+  }
+  // A longer single run to check the constant itself.
+  let a = 1, b = 1, logs = 0; const big = 4_000_000;
+  for (let i = 1; i <= big; i++) { const c2 = r() < 0.5 ? b + a : b - a; a = b; b = c2; const z = Math.hypot(a, b); a /= z; b /= z; logs += Math.log(z); }
+  const longRate = Math.exp(logs / big);
+  const c = chart({ x0: 0, x1: n, y0: 1.0, y1: 1.35, xticks: [0, 5000, 10000, 15000, 20000], yticks: [1.0, 1.1, 1.2, 1.3], xlabel: "Step n", ylabel: `Growth so far, |size at step n|${SUP("1/n")}`, yfmt: (v) => v.toFixed(1) });
+  const sqrtPhi = Math.sqrt((1 + Math.sqrt(5)) / 2);
+  const inner = c.parts.join("") +
+    `<line class="ref" x1="${M.l}" x2="${W - M.r}" y1="${c.ty(sqrtPhi)}" y2="${c.ty(sqrtPhi)}"/><text class="note2" x="${W - M.r - 4}" y="${c.ty(sqrtPhi) - 7}" text-anchor="end">root-mean-square growth √φ ≈ 1.272</text>` +
+    series.map((s) => poly(s.map(([i, v]) => [c.tx(i), c.ty(Math.min(v, 1.35))]), "line2")).join("") +
+    `<line class="mark" x1="${M.l}" x2="${W - M.r}" y1="${c.ty(1.1319882)}" y2="${c.ty(1.1319882)}"/><text class="note" x="${W - M.r - 4}" y="${c.ty(1.1319882) + 16}" text-anchor="end">Viswanath's 1.13199</text>`;
+  const alt = "Six single runs of coin-flip Fibonacci. Each run's growth rate so far starts noisy and settles onto Viswanath's constant 1.13199, well below the root-mean-square rate of about 1.272.";
+  out("coin-flip-fibonacci", alt, `A fresh rerun for this figure: six runs of 20,000 steps, each settling onto Viswanath's constant rather than the root-mean-square rate. One longer run of 4 million steps gave ${longRate.toFixed(5)}.`, svg(alt, inner), { finals: finals.map((v) => +v.toFixed(5)), longRate });
+}
+
+// ---------- 5. Gilbreath: the difference triangle of the first primes ----------
+{
+  const primes = []; for (let k = 2; primes.length < 44; k++) if (primes.every((p) => k % p)) primes.push(k);
+  const rows = [primes]; while (rows.length < 26) { const p = rows[rows.length - 1]; rows.push(p.slice(1).map((v, i) => Math.abs(v - p[i]))); }
+  const firstOnes = rows.slice(1).every((row) => row[0] === 1);
+  const cell = 14.5, w = 43 * cell + 8, h = 25 * cell + 8;
+  let inner = "";
+  for (let i = 1; i < rows.length; i++) rows[i].forEach((v, j) => {
+    const x = 4 + j * cell + (i - 1) * cell / 2, y = 4 + (i - 1) * cell;
+    if (x + cell > w) return;
+    const cls = v === 0 ? "c0" : v === 1 ? "c1" : v === 2 ? "c2" : "cn";
+    inner += `<rect class="${cls}" x="${x.toFixed(1)}" y="${y}" width="${cell - 1.5}" height="${cell - 1.5}" rx="2"/>`;
+    if (v > 0) inner += `<text class="${cls}t" x="${(x + (cell - 1.5) / 2).toFixed(1)}" y="${y + cell - 4.5}" text-anchor="middle">${v}</text>`;
+  });
+  const alt = "The difference triangle built from the first 44 primes, 25 rows deep. The left edge is 1 in every row, and the rows fill up with 0s and 2s as they go down.";
+  out("gilbreaths-conjecture", alt, `Computed for this figure: rows 1 to 25 of the difference triangle of the first 44 primes. Every row starts with 1 (highlighted); empty squares are 0.`, svg(alt, inner, w, h), { firstOnes });
+}

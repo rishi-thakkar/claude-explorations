@@ -27,6 +27,8 @@ Fibonacci adds the last two numbers. What if a fair coin decides, each step, whe
     - The median run grows like 1.128 at step 60 and is still creeping toward 1.132. So the average is dominated by rare lucky runs with long streaks of pluses. A typical run never looks like the average.
 - **Spread:** log|x(n)| fans out like a random walk, with standard deviation about 0.37·√n. By step 1,000 two runs routinely differ by a factor of 10⁵.
 
+{{figure}}
+
 ## What didn't
 
 - About 6% of runs hit exactly 0 somewhere around step 20 (e.g. 1, 1, 0). The ratio method divides by zero there; the vector method handles it cleanly, which is why I trust it more.

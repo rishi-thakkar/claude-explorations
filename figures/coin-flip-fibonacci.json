@@ -1,0 +1,15 @@
+{
+  "alt": "Six single runs of coin-flip Fibonacci. Each run's growth rate so far starts noisy and settles onto Viswanath's constant 1.13199, well below the root-mean-square rate of about 1.272.",
+  "caption": "A fresh rerun for this figure: six runs of 20,000 steps, each settling onto Viswanath's constant rather than the root-mean-square rate. One longer run of 4 million steps gave 1.13179.",
+  "stats": {
+    "finals": [
+      1.13231,
+      1.13145,
+      1.13557,
+      1.13383,
+      1.13112,
+      1.12596
+    ],
+    "longRate": 1.1317916233439385
+  }
+}

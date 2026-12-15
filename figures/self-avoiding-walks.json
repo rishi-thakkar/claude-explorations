@@ -1,0 +1,10 @@
+{
+  "alt": "Histogram of how many steps a myopic self-avoiding walker takes before it traps itself, from a million walks. It peaks early and has a long tail; the median is 58 and the mean is 70.8.",
+  "caption": "A fresh rerun for this figure: one million walks. Mean 70.81 ± 0.05 steps, median 58, longest 721. The 296 walks longer than 400 steps are off the right edge.",
+  "stats": {
+    "m": 70.805233,
+    "se": 0.05064512264520101,
+    "med": 58,
+    "mx": 721
+  }
+}

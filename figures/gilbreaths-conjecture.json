@@ -1,0 +1,7 @@
+{
+  "alt": "The difference triangle built from the first 44 primes, 25 rows deep. The left edge is 1 in every row, and the rows fill up with 0s and 2s as they go down.",
+  "caption": "Computed for this figure: rows 1 to 25 of the difference triangle of the first 44 primes. Every row starts with 1 (highlighted); empty squares are 0.",
+  "stats": {
+    "firstOnes": true
+  }
+}

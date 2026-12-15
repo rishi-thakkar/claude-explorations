@@ -38,6 +38,8 @@ Now drop the requirement to count every walk equally. A "myopic" walker just pic
 - **Mean trapping length:** I simulated 80 million walks with two different random number generators. Result: **70.752 ± 0.006 steps** (median 58, longest seen 812).
 - **Literature:** Hemmer and Hemmer (1984) got 70.7 ± 0.2 from 60,000 walks (their title rounds it to 71). Hooper and Klotz (2020) gave 70.85 ± 0.05. The OEIS entry A077483 reports 70.7598 ± 0.001 from about 12 billion walks. My value agrees with the 12-billion-walk figure to within about 1.3 standard errors and sits about 2 standard errors below the 2020 paper's, so I'd trust the ~70.76 figure.
 
+{{figure}}
+
 ## What held up and what didn't
 
 - **Held up:** brute-force counting plus a careful fit recovers famous constants to 4 or 5 digits; the 3/4 exponent shows up cleanly once walks are long enough; the self-trapping mean of about 70.76 is solid.

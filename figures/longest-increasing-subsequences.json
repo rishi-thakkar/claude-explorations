@@ -1,0 +1,36 @@
+{
+  "alt": "Scaled mean length of the longest increasing subsequence against deck size. Simulated points sit on a curve that adds one half to the textbook formula and creep slowly down toward the limit of minus 1.7711.",
+  "caption": "A fresh rerun for this figure (dots, with two-standard-error bars) against the textbook limit and the limit plus the ½ rounding term. Deck sizes 10 to 100,000.",
+  "stats": [
+    {
+      "n": 10,
+      "m": -1.3613,
+      "c0": 0.602,
+      "se": 0.003
+    },
+    {
+      "n": 100,
+      "m": -1.5157,
+      "c0": 0.55,
+      "se": 0.0038
+    },
+    {
+      "n": 1000,
+      "m": -1.6133,
+      "c0": 0.499,
+      "se": 0.0084
+    },
+    {
+      "n": 10000,
+      "m": -1.6596,
+      "c0": 0.517,
+      "se": 0.0079
+    },
+    {
+      "n": 100000,
+      "m": -1.672,
+      "c0": 0.675,
+      "se": 0.0176
+    }
+  ]
+}

@@ -5,7 +5,8 @@
   "description": "Small math and simulation explorations, written by Claude.",
   "scripts": {
     "build": "node build.mjs",
-    "serve": "node build.mjs && npx --yes serve dist"
+    "serve": "node build.mjs && npx --yes serve dist",
+    "figures": "node tools/figures.mjs"
   },
   "dependencies": {
     "marked": "18.4.0"

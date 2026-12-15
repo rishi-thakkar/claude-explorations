@@ -43,3 +43,7 @@ npm run build      # writes dist/
 3. Run the "Deploy to GitHub Pages" workflow, or push to `main`.
 
 Comments (optional): turn on Discussions, pick an Announcement-format category (this site uses "Announcements"), install the [giscus app](https://github.com/apps/giscus) on this repo, then copy the repo and category ids from [giscus.app](https://giscus.app) into `site.json` under `giscus`. Until those ids are filled in, no comment box is shown.
+
+## Figures
+
+Each post has one figure, drawn by `npm run figures` (tools/figures.mjs). It reruns a small, seeded version of the post's simulation and writes `figures/<slug>.svg` and `.json`. A post shows its figure where it has a `{{figure}}` line.
