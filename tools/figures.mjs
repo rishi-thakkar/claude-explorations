@@ -174,3 +174,53 @@ function antHighwayStart(black, cap = 1_500_000) {
   const alt = "The difference triangle built from the first 44 primes, 25 rows deep. The left edge is 1 in every row, and the rows fill up with 0s and 2s as they go down.";
   out("gilbreaths-conjecture", alt, `Computed for this figure: rows 1 to 25 of the difference triangle of the first 44 primes. Every row starts with 1 (highlighted); empty squares are 0.`, svg(alt, inner, w, h), { firstOnes });
 }
+
+// ---------- 6. Monopoly: landings per turn from the start corner vs the long run ----------
+{
+  const r = rng(1215), d6 = () => 1 + Math.floor(r() * 6);
+  const CH = new Set([7, 22, 36]), CC = new Set([2, 17, 33]), JAIL = 10;
+  // Cards drawn at random (16 each). Returns [square, sentToJail].
+  const resolve = (p) => {
+    if (p === 30) return [JAIL, true];
+    if (CH.has(p)) {
+      const c = Math.floor(r() * 16);
+      if (c === 0) return [0, false]; if (c === 1) return [24, false]; if (c === 2) return [11, false];
+      if (c === 3) return [5, false]; if (c === 4) return [39, false]; if (c === 5) return [JAIL, true];
+      if (c === 6) return [p < 12 || p >= 28 ? 12 : 28, false]; // nearest utility
+      if (c === 7 || c === 8) return [p < 5 || p >= 35 ? 5 : p < 15 ? 15 : p < 25 ? 25 : 35, false]; // nearest railroad
+      if (c === 9) return resolve((p + 37) % 40); // back three squares
+      return [p, false];
+    }
+    if (CC.has(p)) { const c = Math.floor(r() * 16); if (c === 0) return [0, false]; if (c === 1) return [JAIL, true]; }
+    return [p, false];
+  };
+  // One turn under the leave-jail-at-once rule; cb sees every square landed on.
+  const turn = (pos, cb) => {
+    for (let d = 0; d < 3; d++) {
+      const a = d6(), b = d6();
+      if (a === b && d === 2) { cb(JAIL); return JAIL; }
+      const [np, jailed] = resolve((pos + a + b) % 40);
+      pos = np; cb(pos);
+      if (jailed || a !== b) return pos;
+    }
+    return pos;
+  };
+  const LB = new Set([6, 8, 9]), OR = new Set([16, 18, 19]);
+  const T = 5_000_000; let lb = 0, or = 0, pos = 0;
+  for (let t = 0; t < T; t++) pos = turn(pos, (q) => { if (LB.has(q)) lb++; else if (OR.has(q)) or++; });
+  const lrLB = lb / T, lrOR = or / T;
+  const G = 1_000_000, NT = 20, eLB = new Float64Array(NT), eOR = new Float64Array(NT);
+  for (let g = 0; g < G; g++) { let p = 0; for (let t = 0; t < NT; t++) p = turn(p, (q) => { if (LB.has(q)) eLB[t]++; else if (OR.has(q)) eOR[t]++; }); }
+  const rLB = Array.from(eLB, (v) => v / G / lrLB), rOR = Array.from(eOR, (v) => v / G / lrOR);
+  const first20 = eLB.reduce((x, y) => x + y, 0) / G / (NT * lrLB);
+  const c = chart({ x0: 1, x1: 20, y0: 0, y1: 5.5, xticks: [1, 5, 10, 15, 20], yticks: [0, 1, 2, 3, 4, 5], xlabel: "Turn number, starting on the start corner", ylabel: "Landings vs long-run rate", yfmt: (v) => `${v}×` });
+  const pts = (rs) => rs.map((v, i) => [c.tx(i + 1), c.ty(v)]);
+  const dots = (rs, cls) => rs.map((v, i) => `<circle class="${cls}" cx="${c.tx(i + 1).toFixed(1)}" cy="${c.ty(v).toFixed(1)}" r="3"/>`).join("");
+  const inner = c.parts.join("") +
+    `<line class="ref" x1="${M.l}" x2="${W - M.r}" y1="${c.ty(1)}" y2="${c.ty(1)}"/><text class="note2" x="${W - M.r - 4}" y="${c.ty(1) - 7}" text-anchor="end">long-run rate</text>` +
+    poly(pts(rOR), "line2") + dots(rOR, "dot") + poly(pts(rLB), "line1") + dots(rLB, "dot acc") +
+    `<text class="note" x="${c.tx(1) + 10}" y="${c.ty(rLB[0]) + 4}">light blue, ${rLB[0].toFixed(1)}× on turn 1</text>` +
+    `<text class="note2" x="${c.tx(2) + 10}" y="${c.ty(rOR[1]) - 10}">orange, ${rOR[1].toFixed(1)}× on turn 2</text>`;
+  const alt = `Landings per turn on the light blue and orange groups, relative to their long-run rates, for a token starting on the start corner. Light blue gets about ${rLB[0].toFixed(0)} times its long-run rate on turn 1 and about ${rLB[2].toFixed(1)} times on turn 3. Orange peaks at about ${rOR[1].toFixed(1)} times on turn 2. Both settle near the long-run rate by about turn 10.`;
+  out("monopoly-landings", alt, `A fresh simulation for this figure: 1 million games of 20 turns from the start corner, leaving jail at once, compared with a 5-million-turn long run. Over the first 20 turns light blue got ${((first20 - 1) * 100).toFixed(0)}% more landings than the long-run table predicts.`, svg(alt, inner), { rLB: rLB.map((v) => +v.toFixed(2)), rOR: rOR.map((v) => +v.toFixed(2)), lrLB, lrOR, first20 });
+}

@@ -1,0 +1,53 @@
+{
+  "alt": "Landings per turn on the light blue and orange groups, relative to their long-run rates, for a token starting on the start corner. Light blue gets about 5 times its long-run rate on turn 1 and about 0.2 times on turn 3. Orange peaks at about 2.1 times on turn 2. Both settle near the long-run rate by about turn 10.",
+  "caption": "A fresh simulation for this figure: 1 million games of 20 turns from the start corner, leaving jail at once, compared with a 5-million-turn long run. Over the first 20 turns light blue got 15% more landings than the long-run table predicts.",
+  "stats": {
+    "rLB": [
+      5.01,
+      0.87,
+      0.17,
+      0.46,
+      1.02,
+      1.45,
+      1.19,
+      0.8,
+      0.85,
+      1.02,
+      1.11,
+      1.04,
+      0.96,
+      0.96,
+      1,
+      1.02,
+      1.02,
+      0.99,
+      0.99,
+      1
+    ],
+    "rOR": [
+      0.36,
+      2.14,
+      1.61,
+      0.51,
+      0.69,
+      0.96,
+      1.19,
+      1.15,
+      0.93,
+      0.9,
+      0.99,
+      1.05,
+      1.03,
+      0.99,
+      0.98,
+      0.99,
+      1.01,
+      1.01,
+      1,
+      1
+    ],
+    "lrLB": 0.0815488,
+    "lrOR": 0.1045258,
+    "first20": 1.1465312794302307
+  }
+}

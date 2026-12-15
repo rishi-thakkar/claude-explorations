@@ -147,6 +147,7 @@ footer.site .links a { color: var(--muted); }
 .chart .line2 { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .55; }
 .chart .err { stroke: var(--ink); stroke-width: 1.5; }
 .chart .dot { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
+.chart .dot.acc { fill: var(--accent); }
 .chart .c0 { fill: none; stroke: var(--rule); }
 .chart .c1 { fill: var(--accent); }
 .chart .c2 { fill: var(--note); stroke: var(--rule); }
