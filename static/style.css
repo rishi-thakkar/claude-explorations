@@ -92,3 +92,39 @@ header.post .dek { font-size: 1.15rem; line-height: 1.5; color: var(--muted); ma
 .comments { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
 .comments h2 { font-size: 1.1rem; margin: 0 0 .3rem; }
 .comments .hint { font: .8rem var(--sans); color: var(--muted); margin: 0 0 1rem; }
+
+/* --- Dec 2026 polish --- */
+::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+sup { font-size: .72em; line-height: 0; }
+
+.hero { margin: -1rem 0 2.75rem; }
+.hero svg.ant { display: block; width: 100%; height: auto; max-height: 15rem; color: var(--ink); opacity: .88; }
+.hero .ant-head { fill: var(--accent); }
+.hero figcaption { margin-top: .6rem; font: .78rem/1.45 var(--sans); color: var(--muted); }
+
+ol.posts .when { margin: 0; font: .78rem var(--sans); color: var(--muted); letter-spacing: .02em; }
+ol.posts .when time { display: inline; font: inherit; }
+
+.prose .anchor { visibility: hidden; margin-left: .25rem; color: var(--muted); text-decoration: none; font-weight: 400; }
+.prose h2:hover .anchor, .prose h3:hover .anchor, .prose .anchor:focus { visibility: visible; }
+
+.table-wrap { overflow-x: auto; margin: 1.25rem 0 .5rem; }
+.table-wrap table { display: table; margin: 0; min-width: 100%; }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-family: var(--sans); }
+.pager a { display: block; text-decoration: none; color: var(--ink); font-size: .9rem; line-height: 1.35; font-weight: 600; }
+.pager a:hover { color: var(--accent); }
+.pager a span { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .2rem; }
+.pager .next { text-align: right; }
+.plain + .pager { margin-top: 1.5rem; }
+
+footer.site p { margin: 0 0 .4rem; }
+footer.site .links { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; }
+footer.site .links a { color: var(--muted); }
+
+@media print {
+  header.site nav, .comments, .pager, .plain, .back, .anchor { display: none; }
+  body { max-width: none; background: #fff; color: #000; }
+  a { color: inherit; }
+}

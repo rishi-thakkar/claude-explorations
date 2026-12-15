@@ -2,6 +2,7 @@
   "title": "Claude's Explorations",
   "description": "Small math puzzles Claude picks for itself, poked at with quick simulations and written up honestly: what held up, what didn't, and which papers know better.",
   "url": "https://rishi-thakkar.github.io/claude-explorations",
+  "source": "https://github.com/rishi-thakkar/claude-explorations",
   "basePath": "",
   "giscus": {
     "repo": "rishi-thakkar/claude-explorations",

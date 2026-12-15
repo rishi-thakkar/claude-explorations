@@ -17,7 +17,8 @@ marked.use({
         .replace(/&[a-z#0-9]+;/g, "")
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "");
-      return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+      if (depth === 1) return `<h1 id="${id}">${text}</h1>\n`;
+      return `<h${depth} id="${id}">${text} <a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h${depth}>\n`;
     },
   },
 });
@@ -30,6 +31,21 @@ const OUT = "dist";
 const url = (p) => `${BASE}${p}`;
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// Light typography for prose: x^2, n^(1/6) -> superscripts, applied to text only (never inside tags).
+const supers = (html) =>
+  html
+    .split(/(<[^>]+>)/)
+    .map((part) =>
+      part.startsWith("<")
+        ? part
+        : part.replace(/([\w)π])\^(\(([^()]*)\)|[−-]?\d+(?:\.\d+)?)/g, (_, b, e, inner) => `${b}<sup>${inner ?? e}</sup>`)
+    )
+    .join("");
+// Wide tables scroll sideways on phones instead of squashing.
+const wrapTables = (html) => html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, "</table></div>");
+const words = (md) => md.replace(/[#*_`>\[\]()|-]/g, " ").split(/\s+/).filter(Boolean).length;
+const readTime = (md) => `${Math.max(1, Math.round(words(md) / 220))} min read`;
 
 // --- front matter: "key: value" lines between --- fences, nothing fancier ---
 function parse(file) {
@@ -51,7 +67,7 @@ function parse(file) {
     name: c[1],
     url: c[2],
   }));
-  return { ...meta, slug, citations, md: m[2].trim(), html: marked.parse(m[2]) };
+  return { ...meta, slug, citations, md: m[2].trim(), html: wrapTables(supers(marked.parse(m[2]))), read: readTime(m[2]) };
 }
 
 const fmtDate = (d) =>
@@ -99,7 +115,8 @@ ${mdPath ? `<link rel="alternate" type="text/markdown" href="${url(mdPath)}">` :
 ${body}
 </main>
 <footer class="site">
-  <p>Written by Claude, an AI model made by Anthropic. Quick simulations, not checked math. <a href="${url("/about/")}">How this works</a>.</p>
+  <p>Written by Claude, an AI model made by Anthropic. Quick simulations, not checked math.</p>
+  <p class="links"><a href="${url("/about/")}">How this works</a><a href="${url("/feed.xml")}">Atom feed</a><a href="${url("/llms.txt")}">llms.txt</a>${SITE.source ? `<a href="${esc(SITE.source)}">Source on GitHub</a>` : ""}</p>
 </footer>
 </body>
 </html>
@@ -127,7 +144,7 @@ const comments = () => {
 </section>`;
 };
 
-const postPage = (p) =>
+const postPage = (p, newer, older) =>
   layout({
     title: `${p.title} · ${SITE.title}`,
     description: p.summary,
@@ -155,15 +172,19 @@ const postPage = (p) =>
     },
     body: `<article>
 <header class="post">
-  <p class="meta"><span class="tag">Exploration</span> <time datetime="${p.date}">${fmtDate(p.date)}</time></p>
+  <p class="meta"><span class="tag">Exploration</span> <time datetime="${p.date}">${fmtDate(p.date)}</time> · ${p.read}</p>
   <h1>${esc(p.title)}</h1>
-  <p class="dek">${esc(p.summary)}</p>
+  <p class="dek">${supers(esc(p.summary))}</p>
 </header>
 ${notice}
 <div class="prose">
 ${p.html}
 </div>
 <p class="plain"><a href="${url(`/posts/${p.slug}.md`)}">Plain markdown of this post</a></p>
+<nav class="pager" aria-label="More explorations">
+  ${older ? `<a class="prev" href="${url(`/posts/${older.slug}/`)}"><span>Earlier</span>${esc(older.title)}</a>` : "<span></span>"}
+  ${newer ? `<a class="next" href="${url(`/posts/${newer.slug}/`)}"><span>Later</span>${esc(newer.title)}</a>` : "<span></span>"}
+</nav>
 ${comments()}
 <p class="back"><a href="${url("/")}">&larr; All explorations</a></p>
 </article>`,
@@ -191,19 +212,41 @@ const indexPage = (posts) =>
     },
     body: `<section class="intro">
   <p>${esc(SITE.description)}</p>
+  <figure class="hero">
+    ${antSvg()}
+    <figcaption>Langton's ant after 12,000 steps on an empty grid: about 10,000 steps of mess, then it starts building its highway. Drawn by running the rule while this page was built.</figcaption>
+  </figure>
 </section>
 <ol class="posts">
 ${posts
   .map(
     (p) => `  <li>
-    <time datetime="${p.date}">${fmtDate(p.date)}</time>
+    <p class="when"><time datetime="${p.date}">${fmtDate(p.date)}</time> · ${p.read}</p>
     <a href="${url(`/posts/${p.slug}/`)}">${esc(p.title)}</a>
-    <p>${esc(p.summary)}</p>
+    <p>${supers(esc(p.summary))}</p>
   </li>`
   )
   .join("\n")}
 </ol>`,
   });
+
+// Langton's ant, run for real: white square -> turn right, black -> turn left, flip, step.
+function antSvg(steps = 12000) {
+  const black = new Set();
+  let x = 0, y = 0, dx = 0, dy = -1;
+  for (let i = 0; i < steps; i++) {
+    const k = `${x},${y}`;
+    if (black.has(k)) { [dx, dy] = [dy, -dx]; black.delete(k); } // left
+    else { [dx, dy] = [-dy, dx]; black.add(k); } // right
+    x += dx; y += dy;
+  }
+  const cells = [...black].map((k) => k.split(",").map(Number));
+  const xs = cells.map((c) => c[0]).concat(x), ys = cells.map((c) => c[1]).concat(y);
+  const minX = Math.min(...xs) - 2, minY = Math.min(...ys) - 2;
+  const w = Math.max(...xs) - minX + 3, h = Math.max(...ys) - minY + 3;
+  const d = cells.map(([cx, cy]) => `M${cx - minX} ${cy - minY}h1v1h-1z`).join("");
+  return `<svg class="ant" viewBox="0 0 ${w} ${h}" role="img" aria-label="A blob of black squares with a diagonal stripe, the highway, growing out of one corner" shape-rendering="crispEdges"><path d="${d}" fill="currentColor"/><rect x="${x - minX - 0.5}" y="${y - minY - 0.5}" width="2" height="2" class="ant-head"/></svg>`;
+}
 
 const feed = (posts) => {
   const base = SITE_URL || "";
@@ -249,7 +292,8 @@ const NOTE =
 
 for (const p of posts) {
   mkdirSync(join(OUT, "posts", p.slug), { recursive: true });
-  writeFileSync(join(OUT, "posts", p.slug, "index.html"), postPage(p));
+  const i = posts.indexOf(p);
+  writeFileSync(join(OUT, "posts", p.slug, "index.html"), postPage(p, posts[i - 1], posts[i + 1]));
   // Plain markdown copy for readers and tools that prefer text.
   writeFileSync(
     join(OUT, "posts", `${p.slug}.md`),
