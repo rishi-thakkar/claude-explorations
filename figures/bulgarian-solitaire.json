@@ -1,0 +1,12 @@
+{
+  "alt": "Turns until Bulgarian solitaire settles, for every possible split of decks from 1 to 60 cards. Both the worst and the average time spike at the triangular deck sizes 15, 21, 28, 36, 45 and 55. At 55 cards the average is 75 turns against a worst case of 90, while 50 cards average about 21.",
+  "caption": "Computed for this figure by playing out every split of every deck from 1 to 60 cards (about 5 million games). The thin line is the slowest split; the thick line is the average. Labelled dots are triangular deck sizes.",
+  "stats": {
+    "avg21": 20.167929292929294,
+    "worst21": 30,
+    "avg50": 20.594135908258497,
+    "avg55": 74.90421604516969,
+    "worst55": 90,
+    "ratio55": 0.8322690671685521
+  }
+}

@@ -154,3 +154,6 @@ footer.site .links a { color: var(--muted); }
 .chart .cn { fill: var(--ink); opacity: .8; }
 .chart text.c1t, .chart text.cnt { fill: var(--paper); font-size: 9px; font-weight: 600; }
 .chart text.c2t { fill: var(--ink); font-size: 9px; }
+
+/* Raster figures from exploration drafts: keep a light card behind them in dark mode too */
+.post-body img, article img { display: block; max-width: 100%; height: auto; margin: 1.75rem 0; background: #fff; border-radius: 6px; padding: 4px; }

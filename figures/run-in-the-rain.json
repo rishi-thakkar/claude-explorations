@@ -1,0 +1,12 @@
+{
+  "alt": "Rain caught over 100 metres against running speed. In still air it falls from 127 at a walk to 101 jogging, 92 running and 88 sprinting, levelling toward 79. With a 2 m/s tailwind the curve dips to 34 when you match the wind's speed.",
+  "caption": "Computed for this figure from the box model in the post: a 1.75 m by 0.45 m by 0.25 m box, rain falling at 6 m/s. The solid line is still air; the thin line has a 2 m/s tailwind.",
+  "stats": {
+    "walk": 126.96428571428571,
+    "jog": 101.25,
+    "run": 92.25,
+    "sprint": 87.75,
+    "tail2match": 33.75,
+    "tail2sprint": 66.75
+  }
+}

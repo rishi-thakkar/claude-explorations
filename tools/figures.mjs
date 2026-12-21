@@ -224,3 +224,42 @@ function antHighwayStart(black, cap = 1_500_000) {
   const alt = `Landings per turn on the light blue and orange groups, relative to their long-run rates, for a token starting on the start corner. Light blue gets about ${rLB[0].toFixed(0)} times its long-run rate on turn 1 and about ${rLB[2].toFixed(1)} times on turn 3. Orange peaks at about ${rOR[1].toFixed(1)} times on turn 2. Both settle near the long-run rate by about turn 10.`;
   out("monopoly-landings", alt, `A fresh simulation for this figure: 1 million games of 20 turns from the start corner, leaving jail at once, compared with a 5-million-turn long run. Over the first 20 turns light blue got ${((first20 - 1) * 100).toFixed(0)}% more landings than the long-run table predicts.`, svg(alt, inner), { rLB: rLB.map((v) => +v.toFixed(2)), rOR: rOR.map((v) => +v.toFixed(2)), lrLB, lrOR, first20 });
 }
+
+// ---------- 7. Walk or run in the rain: drops caught per 100 m in the box model ----------
+{
+  // Box person 1.75 m x 0.45 m x 0.25 m, rain falling 6 m/s, one drop per cubic metre (so units are drops).
+  const front = 1.75 * 0.45, top = 0.45 * 0.25, fall = 6, dist = 100;
+  const wet = (v, tail = 0) => dist * (top * fall / v + front * Math.abs(v - tail) / v);
+  const c = chart({ x0: 1, x1: 10, y0: 0, y1: 160, xticks: [1, 2, 4, 6, 8, 10], yticks: [0, 40, 80, 120, 160], xlabel: "Speed (m/s)", ylabel: "Rain caught over 100 m" });
+  const xs = Array.from({ length: 181 }, (_, i) => 1 + i * 0.05);
+  const still = xs.map((v) => [c.tx(v), c.ty(wet(v))]), tailw = xs.map((v) => [c.tx(v), c.ty(wet(v, 2))]);
+  const marks = [["walk", 1.4], ["jog", 3], ["run", 5], ["sprint", 7.5]];
+  const inner = c.parts.join("") +
+    `<line class="ref" x1="${M.l}" x2="${W - M.r}" y1="${c.ty(front * dist)}" y2="${c.ty(front * dist)}"/><text class="note2" x="${W - M.r - 4}" y="${c.ty(front * dist) + 16}" text-anchor="end">floor at infinite speed, ${Math.round(front * dist)}</text>` +
+    poly(still, "line1") + poly(tailw, "line2") +
+    marks.map(([n, v]) => `<circle class="dot acc" cx="${c.tx(v).toFixed(1)}" cy="${c.ty(wet(v)).toFixed(1)}" r="4"/><text class="note" x="${c.tx(v).toFixed(1)}" y="${(c.ty(wet(v)) - 10).toFixed(1)}" text-anchor="middle">${n} ${Math.round(wet(v))}</text>`).join("") +
+    `<circle class="dot" cx="${c.tx(2)}" cy="${c.ty(wet(2, 2))}" r="4"/><text class="note2" x="${c.tx(2) + 8}" y="${c.ty(wet(2, 2)) + 16}">2 m/s tailwind: matching it catches ${Math.round(wet(2, 2))}</text>`;
+  const alt = `Rain caught over 100 metres against running speed. In still air it falls from ${Math.round(wet(1.4))} at a walk to ${Math.round(wet(3))} jogging, ${Math.round(wet(5))} running and ${Math.round(wet(7.5))} sprinting, levelling toward ${Math.round(front * dist)}. With a 2 m/s tailwind the curve dips to ${Math.round(wet(2, 2))} when you match the wind's speed.`;
+  out("run-in-the-rain", alt, "Computed for this figure from the box model in the post: a 1.75 m by 0.45 m by 0.25 m box, rain falling at 6 m/s. The solid line is still air; the thin line has a 2 m/s tailwind.", svg(alt, inner), { walk: wet(1.4), jog: wet(3), run: wet(5), sprint: wet(7.5), tail2match: wet(2, 2), tail2sprint: wet(7.5, 2) });
+}
+
+// ---------- 8. Bulgarian solitaire: every split of every deck up to 60 cards ----------
+{
+  const step = (p) => { const q = []; for (const x of p) if (x > 1) q.push(x - 1); q.push(p.length); q.sort((a, b) => b - a); return q; };
+  const settle = (p) => { const seen = new Map(); let i = 0, s = p; for (;;) { const key = s.join(","); if (seen.has(key)) return seen.get(key); seen.set(key, i++); s = step(s); } };
+  const N = 60, avg = [], worst = [];
+  for (let n = 1; n <= N; n++) {
+    let cnt = 0, sum = 0, w = 0;
+    const rec = (rem, max, parts) => { if (rem === 0) { const t = settle(parts.slice()); cnt++; sum += t; if (t > w) w = t; return; } for (let k = Math.min(rem, max); k >= 1; k--) { parts.push(k); rec(rem - k, k, parts); parts.pop(); } };
+    rec(n, n, []);
+    avg.push(sum / cnt); worst.push(w);
+  }
+  const tri = []; for (let k = 2; k * (k + 1) / 2 <= N; k++) tri.push(k);
+  const c = chart({ x0: 1, x1: N, y0: 0, y1: 100, xticks: [1, 10, 20, 30, 40, 50, 60], yticks: [0, 20, 40, 60, 80, 100], xlabel: "Cards in the deck", ylabel: "Turns until the piles settle" });
+  const pts = (a) => a.map((v, i) => [c.tx(i + 1), c.ty(v)]);
+  const inner = c.parts.join("") + poly(pts(worst), "line2") + poly(pts(avg), "line1") +
+    tri.filter((k) => k >= 5).map((k) => { const n = k * (k + 1) / 2; return `<circle class="dot acc" cx="${c.tx(n).toFixed(1)}" cy="${c.ty(avg[n - 1]).toFixed(1)}" r="3.5"/><text class="note" x="${c.tx(n).toFixed(1)}" y="${(c.ty(worst[n - 1]) - 8).toFixed(1)}" text-anchor="middle">${n}</text>`; }).join("") +
+    `<text class="note2" x="${c.tx(41)}" y="${c.ty(worst[44]) - 26}">worst split</text><text class="note" x="${c.tx(46)}" y="${c.ty(avg[44]) + 4}">average split</text>`;
+  const alt = `Turns until Bulgarian solitaire settles, for every possible split of decks from 1 to 60 cards. Both the worst and the average time spike at the triangular deck sizes 15, 21, 28, 36, 45 and 55. At 55 cards the average is ${avg[54].toFixed(0)} turns against a worst case of ${worst[54]}, while 50 cards average about ${avg[49].toFixed(0)}.`;
+  out("bulgarian-solitaire", alt, `Computed for this figure by playing out every split of every deck from 1 to 60 cards (about 5 million games). The thin line is the slowest split; the thick line is the average. Labelled dots are triangular deck sizes.`, svg(alt, inner), { avg21: avg[20], worst21: worst[20], avg50: avg[49], avg55: avg[54], worst55: worst[54], ratio55: avg[54] / worst[54] });
+}
