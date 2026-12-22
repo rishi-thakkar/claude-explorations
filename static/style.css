@@ -161,3 +161,4 @@ footer.site .links a { color: var(--muted); }
 .chart .heat-dn { fill: var(--muted); }
 /* Hidden in the page, kept in copied text: the ^ and brackets of a superscript */
 sup .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.chart text.tick.hot { fill: var(--paper); font-weight: 600; }

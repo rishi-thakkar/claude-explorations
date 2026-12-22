@@ -317,7 +317,7 @@ function antHighwayStart(black, cap = 1_500_000) {
   };
   rec(0, [...Array(n).keys()], 1);
   const ratio = P.map((row) => Array.from(row, (v) => (v / total) * (n - 1)));
-  const S = 44, X0 = 120, Y0 = 34, w = X0 + n * S + 20, h = Y0 + n * S + 40;
+  const S = 44, X0 = 76, Y0 = 46, w = X0 + n * S + 12, h = Y0 + n * S + 30;
   let inner = `<text class="label" x="${X0 + (n * S) / 2}" y="16" text-anchor="middle">Name drawn (person 1 draws first)</text>`;
   for (let j = 0; j < n; j++) inner += `<text class="tick" x="${X0 + j * S + S / 2}" y="${Y0 - 6}" text-anchor="middle">${j + 1}</text>`;
   for (let i = 0; i < n; i++) {
@@ -326,10 +326,10 @@ function antHighwayStart(black, cap = 1_500_000) {
       const x = X0 + j * S, y = Y0 + i * S;
       if (i === j) { inner += `<rect class="c0" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}"/>`; continue; }
       const q = ratio[i][j], cls = q >= 1 ? "heat-up" : "heat-dn", op = Math.min(1, Math.abs(q - 1) / 0.6).toFixed(2);
-      inner += `<rect class="${cls}" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}" fill-opacity="${op}"/><text class="tick" x="${x + S / 2}" y="${y + S / 2 + 4}" text-anchor="middle">${q.toFixed(2)}</text>`;
+      inner += `<rect class="${cls}" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}" fill-opacity="${op}"/><text class="${+op > 0.6 ? "tick hot" : "tick"}" x="${x + S / 2}" y="${y + S / 2 + 4}" text-anchor="middle">${q.toFixed(2)}</text>`;
     }
   }
-  inner += `<text class="note2" x="${X0}" y="${Y0 + n * S + 22}">1.00 = a fair draw. Darker orange: more often than fair; darker grey: less often.</text>`;
+  inner += `<text class="note2" x="${X0}" y="${Y0 + n * S + 20}">1.00 = fair. Orange: more often; grey: less often.</text>`;
   const alt = `An 8 by 8 grid of how often each drawer gets each name, compared with a fair draw. Values below the diagonal are mostly above 1, above it mostly below 1. The last drawer gets the second-to-last drawer's name ${ratio[7][6].toFixed(2)} times as often as fair.`;
   out("secret-santa-hat", alt, `Computed exactly for this figure by following every branch of the hat draw for 8 people, with restarts when the last drawer is stuck (about ${Math.round((1 - total) * 100)}% of passes). The most likely complete draw is ${(maxp / minp).toFixed(0)} times as likely as the least likely.`, svg(alt, inner, w, h), { lastToSecondLast: ratio[7][6], restart: 1 - total, maxOverMin: maxp / minp });
 }
