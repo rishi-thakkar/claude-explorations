@@ -33,13 +33,16 @@ const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Light typography for prose: x^2, n^(1/6) -> superscripts, applied to text only (never inside tags).
+// A visually hidden "^(" ... ")" stays in the text, so copied text, feeds and text-only readers see n^(1/6), not n1/6.
 const supers = (html) =>
   html
     .split(/(<[^>]+>)/)
     .map((part) =>
       part.startsWith("<")
         ? part
-        : part.replace(/([\w)π])\^(\(([^()]*)\)|[−-]?\d+(?:\.\d+)?)/g, (_, b, e, inner) => `${b}<sup>${inner ?? e}</sup>`)
+        : part.replace(/([\w)π])\^(\(([^()]*)\)|[−-]?\d+(?:\.\d+)?)/g, (_, b, e, inner) => inner != null
+            ? `${b}<sup><span class="tx">^(</span>${inner}<span class="tx">)</span></sup>`
+            : `${b}<sup><span class="tx">^</span>${e}</sup>`)
     )
     .join("");
 // Wide tables scroll sideways on phones instead of squashing.

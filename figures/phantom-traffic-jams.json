@@ -1,0 +1,20 @@
+{
+  "alt": "Flow against density on a one-lane ring road. With no random braking, flow peaks near 3,000 cars an hour. With 25% random braking it peaks near 1,850 at about 17 cars per km, and with 50% near 1,150.",
+  "caption": "A fresh run for this figure: a ring of 1,000 cells (7.5 km), top speed 135 km/h, 1,500 warm-up seconds then 1,500 measured seconds at each density, for three chances of random braking.",
+  "stats": {
+    "peaks": {
+      "0": [
+        22.666666666666668,
+        2988.0000000000005
+      ],
+      "0.25": [
+        17.333333333333332,
+        1857.8064000000004
+      ],
+      "0.5": [
+        13.333333333333334,
+        1171.2168
+      ]
+    }
+  }
+}

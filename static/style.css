@@ -157,3 +157,7 @@ footer.site .links a { color: var(--muted); }
 
 /* Raster figures from exploration drafts: keep a light card behind them in dark mode too */
 .post-body img, article img { display: block; max-width: 100%; height: auto; margin: 1.75rem 0; background: #fff; border-radius: 6px; padding: 4px; }
+.chart .heat-up { fill: var(--accent); }
+.chart .heat-dn { fill: var(--muted); }
+/* Hidden in the page, kept in copied text: the ^ and brackets of a superscript */
+sup .tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

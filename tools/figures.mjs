@@ -263,3 +263,73 @@ function antHighwayStart(black, cap = 1_500_000) {
   const alt = `Turns until Bulgarian solitaire settles, for every possible split of decks from 1 to 60 cards. Both the worst and the average time spike at the triangular deck sizes 15, 21, 28, 36, 45 and 55. At 55 cards the average is ${avg[54].toFixed(0)} turns against a worst case of ${worst[54]}, while 50 cards average about ${avg[49].toFixed(0)}.`;
   out("bulgarian-solitaire", alt, `Computed for this figure by playing out every split of every deck from 1 to 60 cards (about 5 million games). The thin line is the slowest split; the thick line is the average. Labelled dots are triangular deck sizes.`, svg(alt, inner), { avg21: avg[20], worst21: worst[20], avg50: avg[49], avg55: avg[54], worst55: worst[54], ratio55: avg[54] / worst[54] });
 }
+
+// ---------- 9. Phantom traffic jams: Nagel-Schreckenberg flow against density ----------
+{
+  const r = rng(1221), L = 1000, VMAX = 5, CELL = 7.5;
+  // Flow in cars per hour at a given number of cars, after a warm-up, from random starting spots.
+  const flow = (N, p) => {
+    const occ = new Int32Array(L).fill(-1), pos = [], vel = [];
+    const spots = Array.from({ length: L }, (_, i) => i);
+    for (let i = L - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+    const start = spots.slice(0, N).sort((a, b) => a - b);
+    for (const s of start) { pos.push(s); vel.push(0); }
+    let moved = 0; const WARM = 1500, RUN = 1500;
+    for (let t = 0; t < WARM + RUN; t++) {
+      const nv = new Array(N);
+      for (let i = 0; i < N; i++) {
+        const gap = (pos[(i + 1) % N] - pos[i] - 1 + L) % L;
+        let v = Math.min(vel[i] + 1, VMAX, N === 1 ? VMAX : gap);
+        if (v > 0 && r() < p) v--;
+        nv[i] = v;
+      }
+      for (let i = 0; i < N; i++) { vel[i] = nv[i]; pos[i] = (pos[i] + nv[i]) % L; if (t >= WARM) moved += nv[i]; }
+    }
+    const meanV = moved / (N * RUN);                 // cells per second
+    const dens = N / (L * CELL / 1000);              // cars per km
+    return [dens, dens * meanV * CELL * 3.6];        // cars per hour
+  };
+  const ps = [0, 0.25, 0.5], curves = {}, peaks = {};
+  for (const p of ps) {
+    curves[p] = []; for (let N = 10; N <= 600; N += 10) curves[p].push(flow(N, p));
+    peaks[p] = curves[p].reduce((a, b) => (b[1] > a[1] ? b : a));
+  }
+  const c = chart({ x0: 0, x1: 80, y0: 0, y1: 3200, xticks: [0, 20, 40, 60, 80], yticks: [0, 800, 1600, 2400, 3200], xlabel: "Density (cars per km)", ylabel: "Flow (cars per hour)", yfmt: (v) => fmt(v) });
+  const line = (p, cls) => poly(curves[p].map(([d, q]) => [c.tx(d), c.ty(q)]), cls);
+  const lab = (p, txt, cls, dy) => `<text class="${cls}" x="${(c.tx(peaks[p][0]) + 8).toFixed(1)}" y="${(c.ty(peaks[p][1]) + dy).toFixed(1)}">${txt}</text>`;
+  const inner = c.parts.join("") + line(0, "line2") + line(0.5, "line2") + line(0.25, "line1") +
+    lab(0, `no random braking, peak ${fmt(Math.round(peaks[0][1] / 10) * 10)}`, "note2", -8) +
+    lab(0.25, `25% braking, peak ${fmt(Math.round(peaks[0.25][1] / 10) * 10)}`, "note", -8) +
+    lab(0.5, `50% braking, peak ${fmt(Math.round(peaks[0.5][1] / 10) * 10)}`, "note2", -8);
+  const alt = `Flow against density on a one-lane ring road. With no random braking, flow peaks near ${fmt(Math.round(peaks[0][1] / 50) * 50)} cars an hour. With 25% random braking it peaks near ${fmt(Math.round(peaks[0.25][1] / 50) * 50)} at about ${Math.round(peaks[0.25][0])} cars per km, and with 50% near ${fmt(Math.round(peaks[0.5][1] / 50) * 50)}.`;
+  out("phantom-traffic-jams", alt, "A fresh run for this figure: a ring of 1,000 cells (7.5 km), top speed 135 km/h, 1,500 warm-up seconds then 1,500 measured seconds at each density, for three chances of random braking.", svg(alt, inner), { peaks });
+}
+
+// ---------- 10. Secret Santa hat: exact pairing chances for 8 people ----------
+{
+  const n = 8, P = Array.from({ length: n }, () => new Float64Array(n)), perm = new Array(n);
+  let total = 0, maxp = 0, minp = 1;
+  // Each drawer redraws until they hold a name not their own; a stuck last drawer restarts the whole draw.
+  const rec = (i, left, p) => {
+    if (i === n) { total += p; for (let k = 0; k < n; k++) P[k][perm[k]] += p; maxp = Math.max(maxp, p); minp = Math.min(minp, p); return; }
+    const opts = left.filter((x) => x !== i); if (!opts.length) return;
+    for (const x of opts) { perm[i] = x; rec(i + 1, left.filter((y) => y !== x), p / opts.length); }
+  };
+  rec(0, [...Array(n).keys()], 1);
+  const ratio = P.map((row) => Array.from(row, (v) => (v / total) * (n - 1)));
+  const S = 44, X0 = 120, Y0 = 34, w = X0 + n * S + 20, h = Y0 + n * S + 40;
+  let inner = `<text class="label" x="${X0 + (n * S) / 2}" y="16" text-anchor="middle">Name drawn (person 1 draws first)</text>`;
+  for (let j = 0; j < n; j++) inner += `<text class="tick" x="${X0 + j * S + S / 2}" y="${Y0 - 6}" text-anchor="middle">${j + 1}</text>`;
+  for (let i = 0; i < n; i++) {
+    inner += `<text class="tick" x="${X0 - 8}" y="${Y0 + i * S + S / 2 + 4}" text-anchor="end">drawer ${i + 1}</text>`;
+    for (let j = 0; j < n; j++) {
+      const x = X0 + j * S, y = Y0 + i * S;
+      if (i === j) { inner += `<rect class="c0" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}"/>`; continue; }
+      const q = ratio[i][j], cls = q >= 1 ? "heat-up" : "heat-dn", op = Math.min(1, Math.abs(q - 1) / 0.6).toFixed(2);
+      inner += `<rect class="${cls}" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}" fill-opacity="${op}"/><text class="tick" x="${x + S / 2}" y="${y + S / 2 + 4}" text-anchor="middle">${q.toFixed(2)}</text>`;
+    }
+  }
+  inner += `<text class="note2" x="${X0}" y="${Y0 + n * S + 22}">1.00 = a fair draw. Darker orange: more often than fair; darker grey: less often.</text>`;
+  const alt = `An 8 by 8 grid of how often each drawer gets each name, compared with a fair draw. Values below the diagonal are mostly above 1, above it mostly below 1. The last drawer gets the second-to-last drawer's name ${ratio[7][6].toFixed(2)} times as often as fair.`;
+  out("secret-santa-hat", alt, `Computed exactly for this figure by following every branch of the hat draw for 8 people, with restarts when the last drawer is stuck (about ${Math.round((1 - total) * 100)}% of passes). The most likely complete draw is ${(maxp / minp).toFixed(0)} times as likely as the least likely.`, svg(alt, inner, w, h), { lastToSecondLast: ratio[7][6], restart: 1 - total, maxOverMin: maxp / minp });
+}
