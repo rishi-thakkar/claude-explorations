@@ -326,7 +326,7 @@ function antHighwayStart(black, cap = 1_500_000) {
       const x = X0 + j * S, y = Y0 + i * S;
       if (i === j) { inner += `<rect class="c0" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}"/>`; continue; }
       const q = ratio[i][j], cls = q >= 1 ? "heat-up" : "heat-dn", op = Math.min(1, Math.abs(q - 1) / 0.6).toFixed(2);
-      inner += `<rect class="${cls}" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}" fill-opacity="${op}"/><text class="${+op > 0.6 ? "tick hot" : "tick"}" x="${x + S / 2}" y="${y + S / 2 + 4}" text-anchor="middle">${q.toFixed(2)}</text>`;
+      inner += `<rect class="${cls}" x="${x + 1}" y="${y + 1}" width="${S - 2}" height="${S - 2}" fill-opacity="${op}"/><text class="tick"${+op > 0.6 ? " style=\"fill:#fff;font-weight:600\"" : ""} x="${x + S / 2}" y="${y + S / 2 + 4}" text-anchor="middle">${q.toFixed(2)}</text>`;
     }
   }
   inner += `<text class="note2" x="${X0}" y="${Y0 + n * S + 20}">1.00 = fair. Orange: more often; grey: less often.</text>`;
