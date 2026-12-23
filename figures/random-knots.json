@@ -1,0 +1,75 @@
+{
+  "alt": "Share of random equilateral loops that are knotted, against the number of sticks. Knotting rises from 3% at 20 sticks to 29% at 100, 54% at 200 and 96% at 800. Trefoils peak near 200 sticks at about 23% and then fall as more complex knots take over; figure-eights stay under 6%.",
+  "caption": "A fresh run for this figure: 26,500 random loops from 20 to 800 sticks, each mixed with 3 crankshaft moves per stick and tested with the knot determinant and the Alexander polynomial at t = 5. Fitting the unknotted share from 200 sticks up gives N0 ≈ 252.",
+  "stats": {
+    "N0": 251.8910033850744,
+    "pts": [
+      {
+        "n": 20,
+        "knot": 2.9,
+        "tre": 2.4,
+        "f8": 0.3
+      },
+      {
+        "n": 50,
+        "knot": 13.1,
+        "tre": 8.6,
+        "f8": 1.8
+      },
+      {
+        "n": 100,
+        "knot": 29.4,
+        "tre": 17.6,
+        "f8": 3.1
+      },
+      {
+        "n": 150,
+        "knot": 41.6,
+        "tre": 20.8,
+        "f8": 3.8
+      },
+      {
+        "n": 200,
+        "knot": 54.1,
+        "tre": 23.2,
+        "f8": 4.6
+      },
+      {
+        "n": 250,
+        "knot": 62,
+        "tre": 22.9,
+        "f8": 5
+      },
+      {
+        "n": 300,
+        "knot": 70.7,
+        "tre": 22.8,
+        "f8": 4.6
+      },
+      {
+        "n": 400,
+        "knot": 78.8,
+        "tre": 19.9,
+        "f8": 4.1
+      },
+      {
+        "n": 500,
+        "knot": 86.4,
+        "tre": 16.3,
+        "f8": 3.4
+      },
+      {
+        "n": 600,
+        "knot": 91.9,
+        "tre": 11.2,
+        "f8": 3.6
+      },
+      {
+        "n": 800,
+        "knot": 95.5,
+        "tre": 8.6,
+        "f8": 1.9
+      }
+    ]
+  }
+}

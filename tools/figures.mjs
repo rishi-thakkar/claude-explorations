@@ -333,3 +333,29 @@ function antHighwayStart(black, cap = 1_500_000) {
   const alt = `An 8 by 8 grid of how often each drawer gets each name, compared with a fair draw. Values below the diagonal are mostly above 1, above it mostly below 1. The last drawer gets the second-to-last drawer's name ${ratio[7][6].toFixed(2)} times as often as fair.`;
   out("secret-santa-hat", alt, `Computed exactly for this figure by following every branch of the hat draw for 8 people, with restarts when the last drawer is stuck (about ${Math.round((1 - total) * 100)}% of passes). The most likely complete draw is ${(maxp / minp).toFixed(0)} times as likely as the least likely.`, svg(alt, inner, w, h), { lastToSecondLast: ratio[7][6], restart: 1 - total, maxOverMin: maxp / minp });
 }
+
+// ---------- 11. Random knots: share of random equilateral loops that are knotted ----------
+// The loops themselves come from tools/knots.c (C, for speed); this section only reads its results and draws.
+{
+  const { readFileSync } = await import("node:fs");
+  const res = JSON.parse(readFileSync("tools/knots-results.json", "utf8")).rows;
+  const pts = res.map((r) => ({ n: r.n, knot: 100 * (r.loops - r.unknot) / r.loops, tre: 100 * r.trefoil / r.loops, f8: 100 * r.fig8 / r.loops }));
+  // N0 from a straight-line fit of ln(share unknotted) against n, 200 sticks and up
+  const fitRows = res.filter((r) => r.n >= 200).map((r) => [r.n, Math.log(r.unknot / r.loops)]);
+  const mx = mean(fitRows.map((p) => p[0])), my = mean(fitRows.map((p) => p[1]));
+  const slope = fitRows.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / fitRows.reduce((s, [x]) => s + (x - mx) ** 2, 0);
+  const N0 = -1 / slope;
+  const treMax = pts.reduce((a, b) => (b.tre > a.tre ? b : a));
+  const c = chart({ x0: 0, x1: 800, y0: 0, y1: 100, xticks: [0, 200, 400, 600, 800], yticks: [0, 25, 50, 75, 100], xlabel: "Sticks in the loop", ylabel: "Share of loops (%)", yfmt: (v) => `${v}%` });
+  const line = (k, cls) => poly(pts.map((p) => [c.tx(p.n), c.ty(p[k])]), cls);
+  const dots = (k, cls) => pts.map((p) => `<circle class="${cls}" cx="${c.tx(p.n).toFixed(1)}" cy="${c.ty(p[k]).toFixed(1)}" r="3"/>`).join("");
+  const last = pts[pts.length - 1];
+  const inner = c.parts.join("") + line("knot", "line1") + dots("knot", "dot acc") + line("tre", "line2") + dots("tre", "dot") + line("f8", "line2") +
+    `<text class="note" x="${c.tx(330).toFixed(1)}" y="${(c.ty(78)).toFixed(1)}">any knot</text>` +
+    `<text class="note2" x="${(c.tx(treMax.n) + 6).toFixed(1)}" y="${(c.ty(treMax.tre) - 8).toFixed(1)}">trefoil, peak ${Math.round(treMax.tre)}% near ${treMax.n} sticks</text>` +
+    `<text class="note2" x="${c.tx(560).toFixed(1)}" y="${(c.ty(last.f8) - 6).toFixed(1)}">figure-eight</text>`;
+  const alt = `Share of random equilateral loops that are knotted, against the number of sticks. Knotting rises from ${Math.round(pts[0].knot)}% at 20 sticks to ${Math.round(pts[2].knot)}% at 100, ${Math.round(pts[4].knot)}% at 200 and ${Math.round(last.knot)}% at 800. Trefoils peak near ${treMax.n} sticks at about ${Math.round(treMax.tre)}% and then fall as more complex knots take over; figure-eights stay under 6%.`;
+  const total = res.reduce((s, r) => s + r.loops, 0);
+  out("random-knots", alt, `A fresh run for this figure: ${fmt(total)} random loops from 20 to 800 sticks, each mixed with 3 crankshaft moves per stick and tested with the knot determinant and the Alexander polynomial at t = 5. Fitting the unknotted share from 200 sticks up gives N0 ≈ ${Math.round(N0)}.`, svg(alt, inner),
+    { N0, pts: pts.map((p) => ({ n: p.n, knot: +p.knot.toFixed(1), tre: +p.tre.toFixed(1), f8: +p.f8.toFixed(1) })) });
+}
