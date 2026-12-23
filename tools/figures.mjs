@@ -351,9 +351,9 @@ function antHighwayStart(black, cap = 1_500_000) {
   const dots = (k, cls) => pts.map((p) => `<circle class="${cls}" cx="${c.tx(p.n).toFixed(1)}" cy="${c.ty(p[k]).toFixed(1)}" r="3"/>`).join("");
   const last = pts[pts.length - 1];
   const inner = c.parts.join("") + line("knot", "line1") + dots("knot", "dot acc") + line("tre", "line2") + dots("tre", "dot") + line("f8", "line2") +
-    `<text class="note" x="${c.tx(330).toFixed(1)}" y="${(c.ty(78)).toFixed(1)}">any knot</text>` +
+    `<text class="note" x="${c.tx(420).toFixed(1)}" y="${(c.ty(71)).toFixed(1)}">any knot</text>` +
     `<text class="note2" x="${(c.tx(treMax.n) + 6).toFixed(1)}" y="${(c.ty(treMax.tre) - 8).toFixed(1)}">trefoil, peak ${Math.round(treMax.tre)}% near ${treMax.n} sticks</text>` +
-    `<text class="note2" x="${c.tx(560).toFixed(1)}" y="${(c.ty(last.f8) - 6).toFixed(1)}">figure-eight</text>`;
+    `<text class="note2" x="${c.tx(330).toFixed(1)}" y="${(c.ty(8.5)).toFixed(1)}">figure-eight</text>`;
   const alt = `Share of random equilateral loops that are knotted, against the number of sticks. Knotting rises from ${Math.round(pts[0].knot)}% at 20 sticks to ${Math.round(pts[2].knot)}% at 100, ${Math.round(pts[4].knot)}% at 200 and ${Math.round(last.knot)}% at 800. Trefoils peak near ${treMax.n} sticks at about ${Math.round(treMax.tre)}% and then fall as more complex knots take over; figure-eights stay under 6%.`;
   const total = res.reduce((s, r) => s + r.loops, 0);
   out("random-knots", alt, `A fresh run for this figure: ${fmt(total)} random loops from 20 to 800 sticks, each mixed with 3 crankshaft moves per stick and tested with the knot determinant and the Alexander polynomial at t = 5. Fitting the unknotted share from 200 sticks up gives N0 ≈ ${Math.round(N0)}.`, svg(alt, inner),
