@@ -377,3 +377,19 @@ function antHighwayStart(black, cap = 1_500_000) {
   const alt = `Arm match against noise for two computer snowflakes. The plate stays at 1.00 up to 3% noise and is still ${f2(at("plate", 30))} at 30%. The dendrite drops to ${f2(at("dendrite", 0.1))} at 0.1% noise, ${f2(at("dendrite", 1))} at 1% and ${f2(at("dendrite", 30))} at 30%. With no noise both match perfectly.`;
   out("snowflake-arms", alt, `A fresh run for this figure: Reiter's model on a hexagonal grid of radius ${res.radius} cells, grown until the ice reaches 85% of the way to the edge, 3 seeds per point. Dendrite: beta 0.40, gamma 0.001. Plate: beta 0.95, gamma 0.01. With no noise, both score exactly 1.`, svg(alt, inner), { S });
 }
+
+// ---------- 13. Plain Bob Minor: the plain course as the paths of the treble and bell 2 ----------
+// The rows come from tools/bells.py (which also reruns the post's searches); this section only draws.
+{
+  const { readFileSync } = await import("node:fs");
+  const res = JSON.parse(readFileSync("tools/bells-results.json", "utf8"));
+  const T = res.plain_course.treble, B2 = res.plain_course.bell2, nRows = T.length - 1;
+  const c = chart({ x0: 0, x1: nRows, y0: 6.5, y1: 0.5, xticks: [0, 12, 24, 36, 48, 60], yticks: [1, 2, 3, 4, 5, 6], xlabel: "Row (rounds at 0 and 60; a lead end every 12 rows)", ylabel: "Place in the row", yfmt: (v) => `${v}` });
+  const leadEnds = [12, 24, 36, 48].map((x) => `<line class="ref" x1="${c.tx(x)}" x2="${c.tx(x)}" y1="${M.t}" y2="${H - M.b}"/>`).join("");
+  const line = (ys, cls) => poly(ys.map((y, i) => [c.tx(i), c.ty(y)]), cls);
+  const inner = c.parts.join("") + leadEnds + line(B2, "line2") + line(T, "line1") +
+    `<text class="note" x="${(c.tx(5) + 6).toFixed(1)}" y="${(c.ty(6) + 4).toFixed(1)}">treble</text>` +
+    `<text class="note2" x="${(c.tx(8) + 6).toFixed(1)}" y="${(c.ty(6) + 18).toFixed(1)}">bell 2</text>`;
+  const alt = `The plain course of Plain Bob Minor drawn as two paths across 60 rows. The treble hunts steadily from first place to sixth and back every 12 rows. Bell 2 hunts too, but at each lead end it is knocked onto a new course and dodges in a different pair of places, and after five leads every bell is back where it started.`;
+  out("plain-bob-bobs-only", alt, `Drawn from a fresh run of Plain Bob Minor's plain course (no calls): 5 leads of 12 rows, back to rounds after row 60. The same run repeated the post's searches: 0 bobs-only extents on six bells, 4 on five bells (3 bobs each), and a true 720 with 2 singles.`, svg(alt, inner), { back: res.plain_course.back_to_rounds });
+}

@@ -3,5 +3,6 @@
   "langtons-ant": "This rerun has 89% of patches beating the empty grid; the post's larger table says 92%.",
   "phantom-traffic-jams": "With 50% braking this run peaks near 1,170 cars an hour, about 5% below the post's 1,230.",
   "random-knots": "At 20 sticks this run found 2.9% knotted against the post's 3.9%; the other lengths agree within about 1.5 points.",
-  "snowflake-arms": "This run's dendrite scores 0.90 at 0.1% noise and 0.81 at 1% (the post says 0.96 and 0.85), and its plate 0.95 at 30% (the post says 0.92). The post's exact grid and settings aren't known, so the post's numbers are left as written."
+  "snowflake-arms": "This run's dendrite scores 0.90 at 0.1% noise and 0.81 at 1% (the post says 0.96 and 0.85), and its plate 0.95 at 30% (the post says 0.92). The post's exact grid and settings aren't known, so the post's numbers are left as written.",
+  "plain-bob-bobs-only": "The rerun's bobs-only search counted about 30,000 partial compositions (it prunes earlier than the post's search, which counted about 58,000), and the 2-single 720 it found has 24 bobs rather than the post's 30; many different 2-single extents exist."
 }
