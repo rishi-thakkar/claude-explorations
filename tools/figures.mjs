@@ -372,7 +372,7 @@ function antHighwayStart(black, cap = 1_500_000) {
   const at = (k, x) => S[k].find((p) => Math.abs(p[0] - x) < 1e-9)[1];
   const inner = c.parts.join("") + line("plate", "line2") + dots("plate", "dot") + line("dendrite", "line1") + dots("dendrite", "dot acc") +
     `<text class="note2" x="${c.tx(0.12).toFixed(1)}" y="${(c.ty(1.0) + 16).toFixed(1)}">plate</text>` +
-    `<text class="note" x="${c.tx(0.12).toFixed(1)}" y="${(c.ty(at("dendrite", 0.1)) + 18).toFixed(1)}">fern-like dendrite</text>`;
+    `<text class="note" x="${c.tx(0.12).toFixed(1)}" y="${c.ty(0.79).toFixed(1)}">fern-like dendrite</text>`;
   const f2 = (v) => v.toFixed(2);
   const alt = `Arm match against noise for two computer snowflakes. The plate stays at 1.00 up to 3% noise and is still ${f2(at("plate", 30))} at 30%. The dendrite drops to ${f2(at("dendrite", 0.1))} at 0.1% noise, ${f2(at("dendrite", 1))} at 1% and ${f2(at("dendrite", 30))} at 30%. With no noise both match perfectly.`;
   out("snowflake-arms", alt, `A fresh run for this figure: Reiter's model on a hexagonal grid of radius ${res.radius} cells, grown until the ice reaches 85% of the way to the edge, 3 seeds per point. Dendrite: beta 0.40, gamma 0.001. Plate: beta 0.95, gamma 0.01. With no noise, both score exactly 1.`, svg(alt, inner), { S });
