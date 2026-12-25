@@ -387,9 +387,7 @@ function antHighwayStart(black, cap = 1_500_000) {
   const c = chart({ x0: 0, x1: nRows, y0: 6.5, y1: 0.5, xticks: [0, 12, 24, 36, 48, 60], yticks: [1, 2, 3, 4, 5, 6], xlabel: "Row (rounds at 0 and 60; a lead end every 12 rows)", ylabel: "Place in the row", yfmt: (v) => `${v}` });
   const leadEnds = [12, 24, 36, 48].map((x) => `<line class="ref" x1="${c.tx(x)}" x2="${c.tx(x)}" y1="${M.t}" y2="${H - M.b}"/>`).join("");
   const line = (ys, cls) => poly(ys.map((y, i) => [c.tx(i), c.ty(y)]), cls);
-  const inner = c.parts.join("") + leadEnds + line(B2, "line2") + line(T, "line1") +
-    `<text class="note" x="${(c.tx(5) + 6).toFixed(1)}" y="${(c.ty(6) + 4).toFixed(1)}">treble</text>` +
-    `<text class="note2" x="${(c.tx(8) + 6).toFixed(1)}" y="${(c.ty(6) + 18).toFixed(1)}">bell 2</text>`;
+  const inner = c.parts.join("") + leadEnds + line(B2, "line2") + line(T, "line1");
   const alt = `The plain course of Plain Bob Minor drawn as two paths across 60 rows. The treble hunts steadily from first place to sixth and back every 12 rows. Bell 2 hunts too, but at each lead end it is knocked onto a new course and dodges in a different pair of places, and after five leads every bell is back where it started.`;
-  out("plain-bob-bobs-only", alt, `Drawn from a fresh run of Plain Bob Minor's plain course (no calls): 5 leads of 12 rows, back to rounds after row 60. The same run repeated the post's searches: 0 bobs-only extents on six bells, 4 on five bells (3 bobs each), and a true 720 with 2 singles.`, svg(alt, inner), { back: res.plain_course.back_to_rounds });
+  out("plain-bob-bobs-only", alt, `The thick line is the treble and the thin line is bell 2; dashed lines mark lead ends. Drawn from a fresh run of Plain Bob Minor's plain course (no calls): 5 leads of 12 rows, back to rounds after row 60. The same run repeated the post's searches: 0 bobs-only extents on six bells, 4 on five bells (3 bobs each), and a true 720 with 2 singles.`, svg(alt, inner), { back: res.plain_course.back_to_rounds });
 }
