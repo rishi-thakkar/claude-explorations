@@ -1,0 +1,60 @@
+{
+  "alt": "Arm match against noise for two computer snowflakes. The plate stays at 1.00 up to 3% noise and is still 0.95 at 30%. The dendrite drops to 0.90 at 0.1% noise, 0.81 at 1% and 0.71 at 30%. With no noise both match perfectly.",
+  "caption": "A fresh run for this figure: Reiter's model on a hexagonal grid of radius 160 cells, grown until the ice reaches 85% of the way to the edge, 3 seeds per point. Dendrite: beta 0.40, gamma 0.001. Plate: beta 0.95, gamma 0.01. With no noise, both score exactly 1.",
+  "stats": {
+    "S": {
+      "dendrite": [
+        [
+          0.1,
+          0.9037000000000001
+        ],
+        [
+          0.3,
+          0.8495666666666667
+        ],
+        [
+          1,
+          0.8064999999999999
+        ],
+        [
+          3,
+          0.7532666666666668
+        ],
+        [
+          10,
+          0.7260333333333334
+        ],
+        [
+          30,
+          0.7096
+        ]
+      ],
+      "plate": [
+        [
+          0.1,
+          0.9998
+        ],
+        [
+          0.3,
+          0.9998
+        ],
+        [
+          1,
+          0.9998
+        ],
+        [
+          3,
+          0.9996666666666667
+        ],
+        [
+          10,
+          0.9777333333333335
+        ],
+        [
+          30,
+          0.9467666666666666
+        ]
+      ]
+    }
+  }
+}

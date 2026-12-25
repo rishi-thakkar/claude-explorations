@@ -359,3 +359,21 @@ function antHighwayStart(black, cap = 1_500_000) {
   out("random-knots", alt, `A fresh run for this figure: ${fmt(total)} random loops from 20 to 800 sticks, each mixed with 3 crankshaft moves per stick and tested with the knot determinant and the Alexander polynomial at t = 5. Fitting the unknotted share from 200 sticks up gives N0 ≈ ${Math.round(N0)}.`, svg(alt, inner),
     { N0, pts: pts.map((p) => ({ n: p.n, knot: +p.knot.toFixed(1), tre: +p.tre.toFixed(1), f8: +p.f8.toFixed(1) })) });
 }
+
+// ---------- 12. Snowflake arms: how well the six arms match as noise rises ----------
+// The crystals come from tools/snowflake.c (C, for speed); this section only reads its results and draws.
+{
+  const { readFileSync } = await import("node:fs");
+  const res = JSON.parse(readFileSync("tools/snowflake-results.json", "utf8"));
+  const S = Object.fromEntries(res.settings.map((s) => [s.name, s.rows.filter((r) => r.sigma > 0).map((r) => [r.sigma * 100, mean(r.match)])]));
+  const c = chart({ x0: 0.1, x1: 30, y0: 0.6, y1: 1.0, logx: true, xticks: [0.1, 0.3, 1, 3, 10, 30], yticks: [0.6, 0.7, 0.8, 0.9, 1.0], xlabel: "Random wobble in each cell's top-up (%, log scale)", ylabel: "Arm match after a 60° turn", xfmt: (v) => `${v}%`, yfmt: (v) => v.toFixed(1) });
+  const line = (k, cls) => poly(S[k].map(([x, y]) => [c.tx(x), c.ty(y)]), cls);
+  const dots = (k, cls) => S[k].map(([x, y]) => `<circle class="${cls}" cx="${c.tx(x).toFixed(1)}" cy="${c.ty(y).toFixed(1)}" r="3"/>`).join("");
+  const at = (k, x) => S[k].find((p) => Math.abs(p[0] - x) < 1e-9)[1];
+  const inner = c.parts.join("") + line("plate", "line2") + dots("plate", "dot") + line("dendrite", "line1") + dots("dendrite", "dot acc") +
+    `<text class="note2" x="${c.tx(0.12).toFixed(1)}" y="${(c.ty(1.0) + 16).toFixed(1)}">plate</text>` +
+    `<text class="note" x="${c.tx(0.12).toFixed(1)}" y="${(c.ty(at("dendrite", 0.1)) + 18).toFixed(1)}">fern-like dendrite</text>`;
+  const f2 = (v) => v.toFixed(2);
+  const alt = `Arm match against noise for two computer snowflakes. The plate stays at 1.00 up to 3% noise and is still ${f2(at("plate", 30))} at 30%. The dendrite drops to ${f2(at("dendrite", 0.1))} at 0.1% noise, ${f2(at("dendrite", 1))} at 1% and ${f2(at("dendrite", 30))} at 30%. With no noise both match perfectly.`;
+  out("snowflake-arms", alt, `A fresh run for this figure: Reiter's model on a hexagonal grid of radius ${res.radius} cells, grown until the ice reaches 85% of the way to the edge, 3 seeds per point. Dendrite: beta 0.40, gamma 0.001. Plate: beta 0.95, gamma 0.01. With no noise, both score exactly 1.`, svg(alt, inner), { S });
+}
