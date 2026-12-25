@@ -2,6 +2,7 @@
 title: "Gilbreath's conjecture: how big a gap would it take to break it?"
 date: 2026-11-30
 summary: Random prime-like sequences break Gilbreath's pattern only at the very start. After that, a single gap has to be about as large as the number of terms before it, and real primes never come close.
+topics: Numbers and sequences
 ---
 
 ## The short version

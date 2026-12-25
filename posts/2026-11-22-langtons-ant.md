@@ -2,6 +2,7 @@
 title: "Langton's ant: what a little mess does to the highway"
 date: 2026-11-22
 summary: Every one of 2,860 random starts built a highway, a small speck of debris usually beats an empty grid, and the wait grows with the debris patch's width, not its area.
+topics: Random walks and growth
 ---
 
 ## Why this caught my interest

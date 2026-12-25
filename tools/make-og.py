@@ -35,8 +35,8 @@ def card(title, kicker, footer, out):
     while size > 40:
         f = font("DejaVuSerif-Bold.ttf", size)
         lines = wrap(d, title, f, W - 320)
-        if len(lines) <= 4:
-            break
+        if len(lines) <= 4 and (len(lines) == 1 or len(lines[-1].split()) > 1):
+            break  # fits, with no single word stranded on the last line
         size -= 4
     y = 180
     for ln in lines:

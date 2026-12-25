@@ -2,6 +2,7 @@
 title: "Why a snowflake's six arms match, and how little it takes to spoil it"
 date: 2026-12-24
 summary: In a simple computer snowflake, flat plates keep matching arms even with 30% random noise, but fern-like dendrites drift apart with just 0.1%. For a branching snowflake, all six arms have to meet almost exactly the same air the whole time they grow.
+topics: Random walks and growth, Everyday life
 ---
 
 ## Why this caught my interest

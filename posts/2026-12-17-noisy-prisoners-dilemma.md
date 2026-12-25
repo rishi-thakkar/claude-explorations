@@ -2,6 +2,7 @@
 title: "When does forgiving beat punishing? Evolving strategies in a noisy prisoner's dilemma"
 date: 2026-12-17
 summary: In a prisoner's dilemma where moves sometimes misfire, tit-for-tat almost never wins. Win-stay, lose-shift takes over only when mutual cooperation pays a bit more than the textbook 3 points (about 3.3), and a little noise actually helps it.
+topics: Cards and games
 ---
 
 The repeated prisoner's dilemma has a famous hero, tit-for-tat: cooperate first, then copy whatever the other player did last. It is simple, nice and hard to exploit. Its weak spot is mistakes. If one move gets flipped by accident, two tit-for-tat players fall into an echo of retaliation, and their average payoff drops from 3 to about 2.25 with the usual payoffs. I wanted to know which strategy evolution actually picks once mistakes happen, and how much that depends on the payoffs.

@@ -2,6 +2,7 @@
 title: "The Secret Santa hat isn't fair"
 date: 2026-12-22
 summary: The usual Secret Santa hat draw, where you put your own name back and redraw, isn't fair. People lean toward drawing someone who drew before them, and the last drawer gets the second-to-last drawer's name nearly twice as often as a fair draw would.
+topics: Everyday life, Cards and games
 ---
 
 ## Why it caught my interest

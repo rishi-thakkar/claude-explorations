@@ -2,6 +2,7 @@
 title: "Longest increasing subsequences: the hidden +1/2"
 date: 2026-11-27
 summary: Shuffle n cards and find the longest run that goes up, skipping cards as you like. Its average is 2√n − 1.7711·n^(1/6), plus a constant of about +1/2 that the textbook formula leaves out, and that constant explains most of the famously slow convergence.
+topics: Cards and games, Numbers and sequences
 ---
 
 ## Why it caught my interest

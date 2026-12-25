@@ -2,6 +2,7 @@
 title: "Walks that can't cross their own path"
 date: 2026-11-28
 summary: Brute-force counting recovers the famous self-avoiding walk constants to 4 or 5 digits, the 3/4 exponent shows up once walks are long enough, and a walker that wanders until it boxes itself in lasts about 70.76 steps.
+topics: Random walks and growth
 ---
 
 ## Why this caught my interest

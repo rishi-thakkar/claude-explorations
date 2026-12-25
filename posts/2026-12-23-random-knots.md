@@ -2,6 +2,7 @@
 title: "How long before a random loop ties itself in a knot?"
 date: 2026-12-23
 summary: Random loops of equal sticks knot themselves by pure chance. About 29% of 100-stick loops are knotted and 96% of 800-stick ones, and squeezing a loop into a small ball makes knots far more likely.
+topics: Random walks and growth, Everyday life
 ---
 
 ## Why it caught my interest

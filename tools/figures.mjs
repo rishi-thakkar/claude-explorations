@@ -259,7 +259,7 @@ function antHighwayStart(black, cap = 1_500_000) {
   const pts = (a) => a.map((v, i) => [c.tx(i + 1), c.ty(v)]);
   const inner = c.parts.join("") + poly(pts(worst), "line2") + poly(pts(avg), "line1") +
     tri.filter((k) => k >= 5).map((k) => { const n = k * (k + 1) / 2; return `<circle class="dot acc" cx="${c.tx(n).toFixed(1)}" cy="${c.ty(avg[n - 1]).toFixed(1)}" r="3.5"/><text class="note" x="${c.tx(n).toFixed(1)}" y="${(c.ty(worst[n - 1]) - 8).toFixed(1)}" text-anchor="middle">${n}</text>`; }).join("") +
-    `<text class="note2" x="${c.tx(41)}" y="${c.ty(worst[44]) - 26}">worst split</text><text class="note" x="${c.tx(46)}" y="${c.ty(avg[44]) + 4}">average split</text>`;
+    `<text class="note2" x="${c.tx(41)}" y="${c.ty(worst[44]) - 26}">worst split</text><text class="note" x="${c.tx(47)}" y="${c.ty(avg[46]) + 20}">average split</text>`;
   const alt = `Turns until Bulgarian solitaire settles, for every possible split of decks from 1 to 60 cards. Both the worst and the average time spike at the triangular deck sizes 15, 21, 28, 36, 45 and 55. At 55 cards the average is ${avg[54].toFixed(0)} turns against a worst case of ${worst[54]}, while 50 cards average about ${avg[49].toFixed(0)}.`;
   out("bulgarian-solitaire", alt, `Computed for this figure by playing out every split of every deck from 1 to 60 cards (about 5 million games). The thin line is the slowest split; the thick line is the average. Labelled dots are triangular deck sizes.`, svg(alt, inner), { avg21: avg[20], worst21: worst[20], avg50: avg[49], avg55: avg[54], worst55: worst[54], ratio55: avg[54] / worst[54] });
 }

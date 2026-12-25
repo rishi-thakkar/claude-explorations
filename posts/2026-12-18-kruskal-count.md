@@ -2,6 +2,7 @@
 title: "The Kruskal count: a card trick that works 85% of the time, and how to push it higher"
 date: 2026-12-18
 summary: The Kruskal count card trick, where the magician guesses your secret final card, works about 85% of the time. A magician who follows all ten possible starts and names the most common ending gets 88%, and naming two cards gets 99.7%.
+topics: Cards and games
 ---
 
 ![Left: success rate against the value given to face cards. Right: three magician strategies.](https://rishi-thakkar.github.io/claude-explorations/images/2026-12-18-kruskal-count.png)

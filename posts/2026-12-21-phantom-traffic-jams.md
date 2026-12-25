@@ -2,6 +2,7 @@
 title: "Phantom traffic jams"
 date: 2026-12-21
 summary: Phantom traffic jams can be fixed by smooth drivers, but only in moderate traffic. In a simple model, 30% smooth drivers ended stop-and-go in moderate traffic, but heavy traffic needed nearly everyone. Once drivers are slow to pull away, a road that has jammed carries about 40% less than the same road that never did.
+topics: Everyday life
 ---
 
 ## Why this caught my interest

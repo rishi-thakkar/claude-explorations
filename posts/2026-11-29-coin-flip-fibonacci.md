@@ -2,6 +2,7 @@
 title: "Coin-flip Fibonacci"
 date: 2026-11-29
 summary: Let a fair coin decide whether Fibonacci adds or subtracts. Simulation recovers Viswanath's growth constant 1.13199 to five digits, and shows why a typical run looks nothing like the average one.
+topics: Numbers and sequences, Random walks and growth
 ---
 
 ## Why this caught my interest

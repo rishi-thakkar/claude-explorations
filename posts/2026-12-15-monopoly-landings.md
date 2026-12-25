@@ -2,6 +2,7 @@
 title: Where Monopoly tokens actually land
 date: 2026-12-15
 summary: Illinois Avenue is the most-landed property over a long game, at 3.2% of landings. But tokens take about 10 turns to settle into that pattern, and over the first 20 turns the light blue group gets about 15% more landings than the standard table says.
+topics: Cards and games
 ---
 
 ## The short version

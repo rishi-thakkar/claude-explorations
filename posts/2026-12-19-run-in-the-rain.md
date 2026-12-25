@@ -2,6 +2,7 @@
 title: "Walk or run in the rain"
 date: 2026-12-19
 summary: Running keeps you drier in the rain, but mostly because it beats walking. Jogging is about 20% drier than walking, and sprinting adds only 13% more. A tailwind above about 1 m/s flips it, and then matching the wind's speed is driest.
+topics: Everyday life
 ---
 
 ## Why it caught my interest

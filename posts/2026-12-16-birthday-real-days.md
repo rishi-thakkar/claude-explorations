@@ -2,6 +2,7 @@
 title: "The birthday problem with real birthdays"
 date: 2026-12-16
 summary: Real birthdays bunch up in September and dodge weekends and holidays, but even one birth year's lopsided calendar keeps the famous answer at 23 people. Three people sharing a day is touchier, dropping from 88 to 84.
+topics: Everyday life
 ---
 
 The birthday problem says that in a group of 23 people, there's a better than even chance that two share a birthday. Every textbook version assumes all 365 days are equally likely. Real birthdays aren't: hospitals schedule fewer inductions and C-sections on weekends and holidays, and September is busier than January. I wanted to know how much that unevenness actually moves the famous numbers, and how uneven a calendar would have to be before 23 stops being the answer.

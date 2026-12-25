@@ -2,6 +2,7 @@
 title: "Bulgarian solitaire: a random deal is almost the slowest deal"
 date: 2026-12-20
 summary: In Bulgarian solitaire, each turn you take one card from every pile to make a new pile. A deck of 1,275 cards can take at most 2,450 turns to settle, and a random split averages 98.5% of that. Almost every start is close to the slowest.
+topics: Cards and games, Numbers and sequences
 ---
 
 ## Why it caught my interest
